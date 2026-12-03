@@ -1,10 +1,10 @@
 """Prepare ablation (c): LSTM/BoW x 1/2/5/10 descriptions x 25/50/100% images x seeds 0/1/2.
 
 The 72 runs use owner B's TrainConfig and fit without changing their implementations.
-Training is disabled by default. After owner C implements zsl.metrics.evaluate,
-explicitly run: python scripts/sweep_ablation_c.py --run
-Early stopping uses the real C evaluator through B's zero_shot_accuracy callback.
-No temporary metric substitute is used here, and only the val stage is supported.
+Training is disabled by default. The standard --run path requires owner C's
+evaluator. Explicit --accuracy-only uses the documented temporary per-class
+accuracy while caching embeddings so C can add retrieval metrics without training
+again. Only the val stage is supported.
 """
 from __future__ import annotations
 
@@ -23,11 +23,15 @@ from zsl.data import assert_no_test_classes, load_raw, load_stage  # noqa: E402
 from zsl.predictions import predict_classes, save_predictions  # noqa: E402
 from zsl.results import METRIC_KEYS, RESULTS_DIR, save_result  # noqa: E402
 from zsl.train import TrainConfig, fit, subsample_images, zero_shot_accuracy  # noqa: E402
+from scripts.run_cca import _tmp_accuracy  # noqa: E402
+from scripts.validation_artifacts import (collect_embeddings, metric_inputs,
+                                          save_checkpoint, save_embeddings)  # noqa: E402
 
 TEXT_ENCODERS = ("lstm", "bow")
 DESCRIPTION_COUNTS = (1, 2, 5, 10)
 IMAGE_FRACTIONS = (0.25, 0.5, 1.0)
 SEEDS = (0, 1, 2)
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def build_runs(base: TrainConfig | None = None) -> list[tuple[str, int, TrainConfig]]:
@@ -58,27 +62,41 @@ def require_metrics_ready() -> None:
         raise RuntimeError(f"Owner C's evaluator is incomplete (missing keys: {sorted(missing)})")
 
 
-def run_ablation(base: TrainConfig, root: Path = RESULTS_DIR) -> None:
-    """Run the planned validation comparisons only after the shared evaluator is ready."""
-    require_metrics_ready()
-    runs = build_runs(base)
+def run_ablation(base: TrainConfig, root: Path = RESULTS_DIR, *, accuracy_only: bool = False,
+                 texts=TEXT_ENCODERS, counts=DESCRIPTION_COUNTS, fractions=IMAGE_FRACTIONS,
+                 seeds=SEEDS) -> None:
+    """Run owner A's validation comparisons; cache outputs when using temporary accuracy."""
+    if not accuracy_only:
+        require_metrics_ready()
+    runs = [(name, seed, cfg) for name, seed, cfg in build_runs(base)
+            if cfg.text in texts and cfg.desc_per_image in counts
+            and cfg.image_fraction in fractions and seed in seeds]
+    if not runs:
+        raise ValueError("No runs match the selected ablation settings")
     stage, raw = load_stage("val"), load_raw()
-    eval_fn = zero_shot_accuracy(stage)
-    eval_tokens = [tokens for descriptions in stage.desc_eval for tokens in descriptions]
-    text_image_indices = np.repeat(np.arange(len(stage.y_eval)),
-                                   [len(descriptions) for descriptions in stage.desc_eval])
+    if accuracy_only:
+        def eval_fn(model):
+            """Temporary accuracy-only early stopping until owner C's evaluator lands."""
+            predicted = predict_classes(model, stage.X_eval, stage.eval_classes)
+            return _tmp_accuracy(stage.y_eval, predicted, stage.eval_classes)
+    else:
+        eval_fn = zero_shot_accuracy(stage)
     for experiment, seed, cfg in runs:
         assert_no_test_classes(raw, stage.fit_classes)
         assert_no_test_classes(raw, stage.y_train)
         print(f"Starting {experiment}, seed={seed}", flush=True)
         result = fit(cfg, stage, seed, eval_fn=eval_fn)
         model = result.model
-        scores = metrics.evaluate(
-            model.encode_images(stage.X_eval), stage.y_eval,
-            model.class_prototypes(stage.eval_classes), stage.eval_classes,
-            txt_emb=model.encode_texts(eval_tokens), txt_img_idx=text_image_indices,
-        )
-        prediction = predict_classes(model, stage.X_eval, stage.eval_classes)
+        arrays = collect_embeddings(model, stage)
+        prediction = arrays["proto_y"][(arrays["img_emb"] @ arrays["protos"].T).argmax(axis=1)]
+        if accuracy_only:
+            scores = {"acc": _tmp_accuracy(stage.y_eval, prediction, stage.eval_classes),
+                      "p50": None, "r1": None, "r5": None, "r10": None,
+                      "chance_acc": 1.0 / len(stage.eval_classes)}
+        else:
+            scores = metrics.evaluate(**metric_inputs(arrays))
+        embedding_path = save_embeddings(experiment, seed, arrays)
+        checkpoint_path = save_checkpoint(experiment, seed, result, cfg)
         predictions_path = save_predictions(experiment, "val", seed, stage.files_eval,
                                             stage.y_eval, prediction, root=root,
                                             class_ids=stage.eval_classes)
@@ -93,13 +111,24 @@ def run_ablation(base: TrainConfig, root: Path = RESULTS_DIR) -> None:
                                                      np.random.default_rng(seed))),
                 "fit_classes": len(stage.fit_classes), "eval_images": len(stage.y_eval),
                 "predictions_file": predictions_path.name,
+                "metrics_scope": "temporary_per_class_top1_only" if accuracy_only else "shared_evaluator",
+                "pending_metrics": ["p50", "r1", "r5", "r10"] if accuracy_only else [],
+                "embeddings_file": embedding_path.relative_to(ROOT).as_posix(),
+                "checkpoint_file": checkpoint_path.relative_to(ROOT).as_posix(),
             },
         )
+        print(f"Finished {experiment}, seed={seed}, acc={scores['acc']:.6f}, "
+              f"best_epoch={result.best_epoch}", flush=True)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", action="store_true", help="Start training only after owner C's evaluator lands")
+    parser.add_argument("--run", action="store_true", help="Start the explicitly selected validation runs")
+    parser.add_argument("--accuracy-only", action="store_true", help="Use temporary accuracy and cache retrieval inputs")
+    parser.add_argument("--texts", nargs="+", choices=TEXT_ENCODERS, default=list(TEXT_ENCODERS))
+    parser.add_argument("--desc-counts", nargs="+", type=int, choices=DESCRIPTION_COUNTS, default=list(DESCRIPTION_COUNTS))
+    parser.add_argument("--image-fractions", nargs="+", type=float, choices=IMAGE_FRACTIONS, default=list(IMAGE_FRACTIONS))
+    parser.add_argument("--seeds", nargs="+", type=int, choices=SEEDS, default=list(SEEDS))
     parser.add_argument("--method", choices=("infonce", "multipos", "mse"), default="infonce")
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--batch-size", type=int, default=256)
@@ -111,10 +140,14 @@ def main() -> None:
                        max_epochs=args.max_epochs, patience=args.patience)
     if not args.run:
         plan = [{"experiment": name, "seed": seed, "config": cfg.to_dict()}
-                for name, seed, cfg in build_runs(base)]
+                for name, seed, cfg in build_runs(base)
+                if cfg.text in args.texts and cfg.desc_per_image in args.desc_counts
+                and cfg.image_fraction in args.image_fractions and seed in args.seeds]
         print(json.dumps({"status": "plan_only", "runs": plan}, indent=2))
         return
-    run_ablation(base, root=args.output_root)
+    run_ablation(base, root=args.output_root, accuracy_only=args.accuracy_only,
+                 texts=args.texts, counts=args.desc_counts,
+                 fractions=args.image_fractions, seeds=args.seeds)
 
 
 if __name__ == "__main__":

@@ -449,3 +449,64 @@ def test_ablation_c_blocks_before_data_loading_when_metrics_are_a_stub(monkeypat
     monkeypatch.setattr(ablation, "fit", reject_start)
     with pytest.raises(RuntimeError, match="No training has started"):
         ablation.run_ablation(TrainConfig())
+
+
+def test_explicit_accuracy_only_mode_passes_a_real_accuracy_callback(raw_world, monkeypatch):
+    from scripts import sweep_ablation_c as ablation
+    from zsl.train import TrainConfig
+
+    raw, _ = raw_world
+    stage = data.load_stage("val")
+    monkeypatch.setattr(ablation, "load_stage", lambda name: stage)
+    monkeypatch.setattr(ablation, "load_raw", lambda: raw)
+
+    class ReachedTraining(Exception):
+        pass
+
+    class Model:
+        def encode_images(self, X):
+            return np.ones((len(X), 1))
+
+        def class_prototypes(self, classes):
+            return np.ones((len(classes), 1))
+
+    def reject_shared(*args, **kwargs):
+        raise AssertionError("Accuracy-only mode called owner C's stub")
+
+    def check_fit(cfg, input_stage, seed, eval_fn):
+        assert cfg.text == "bow" and seed == 0 and input_stage is stage
+        assert eval_fn(Model()) == 1.0
+        raise ReachedTraining
+
+    monkeypatch.setattr(ablation.metrics, "evaluate", reject_shared)
+    monkeypatch.setattr(ablation, "fit", check_fit)
+    with pytest.raises(ReachedTraining):
+        ablation.run_ablation(TrainConfig(), accuracy_only=True, texts=("bow",),
+                              counts=(10,), fractions=(1.0,), seeds=(0,))
+
+
+@pytest.mark.parametrize("side", ["desc", "attr"])
+def test_validation_embedding_cache_preserves_metric_inputs(raw_world, tmp_path, side):
+    from scripts.validation_artifacts import collect_embeddings, metric_inputs, save_embeddings
+
+    raw, _ = raw_world
+    raw.features = np.random.default_rng(24).normal(size=raw.features.shape)
+    stage = data.load_stage("val")
+    model = PCACCA(2, 2, 2, 0.1, side=side).fit_stage(stage, raw)
+    arrays = collect_embeddings(model, stage)
+    path = save_embeddings("example", 0, arrays, root=tmp_path)
+    with np.load(path, allow_pickle=False) as archive:
+        saved = {key: archive[key] for key in archive.files}
+    args = metric_inputs(saved)
+    np.testing.assert_array_equal(args["img_y"], stage.y_eval)
+    np.testing.assert_array_equal(args["proto_y"], stage.eval_classes)
+    np.testing.assert_allclose(args["img_emb"], model.encode_images(stage.X_eval))
+    assert saved["image_files"].tolist() == stage.files_eval
+    if side == "desc":
+        np.testing.assert_array_equal(args["txt_img_idx"], np.repeat(np.arange(len(stage.y_eval)), 10))
+        assert len(args["txt_emb"]) == len(stage.y_eval) * 10
+    else:
+        assert args["txt_emb"] is args["txt_img_idx"] is None
+    stage.name = "test"
+    with pytest.raises(ValueError, match="validation stage"):
+        collect_embeddings(model, stage)
