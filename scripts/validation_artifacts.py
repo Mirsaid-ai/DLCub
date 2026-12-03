@@ -6,6 +6,7 @@ the responsibility of zsl.metrics; no retrieval implementation is duplicated.
 from __future__ import annotations
 
 from pathlib import Path
+import json
 
 import numpy as np
 
@@ -24,7 +25,8 @@ def collect_embeddings(model, stage) -> dict[str, np.ndarray]:
         "proto_y": np.asarray(stage.eval_classes),
         "image_files": np.asarray(stage.files_eval, dtype=str),
         "class_names": np.asarray([stage.class_names[c] for c in stage.eval_classes], dtype=str),
-        "split": np.asarray("val"), "format_version": np.asarray(1),
+        "split": np.asarray("val"), "stage_name": np.asarray("val"),
+        "eval_classes": np.asarray(stage.eval_classes), "format_version": np.asarray(1),
     }
     if model.has_text:
         sentences = [tokens for descriptions in stage.desc_eval for tokens in descriptions]
@@ -43,13 +45,16 @@ def metric_inputs(arrays: dict[str, np.ndarray]) -> dict:
 
 
 def save_embeddings(experiment: str, seed: int, arrays: dict[str, np.ndarray],
-                    root: Path = EMBEDDING_DIR) -> Path:
+                    root: Path = EMBEDDING_DIR, *, config: dict | None = None) -> Path:
     """Save pickle-free arrays in the gitignored cache, preserving floating-point precision."""
     if str(arrays["split"]) != "val":
         raise ValueError("Only validation embeddings may be saved by this helper")
     path = Path(root) / experiment / "val" / f"seed{seed}.npz"
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(path, **arrays)
+    payload = dict(arrays, seed=np.asarray(seed), stage_name=np.asarray("val"),
+                   eval_classes=np.asarray(arrays["proto_y"]),
+                   config=np.asarray(json.dumps(config or {}, sort_keys=True)))
+    np.savez_compressed(path, **payload)
     return path
 
 

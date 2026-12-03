@@ -14,6 +14,7 @@ from itertools import product
 import json
 from pathlib import Path
 import sys
+import time
 
 import numpy as np
 
@@ -34,13 +35,18 @@ SEEDS = (0, 1, 2)
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def build_runs(base: TrainConfig | None = None) -> list[tuple[str, int, TrainConfig]]:
+def build_runs(base: TrainConfig | None = None, batch: str = "full") -> list[tuple[str, int, TrainConfig]]:
     """Enumerate matched comparisons while preserving every nonswept training setting."""
     base = TrainConfig() if base is None else base
     if base.method == "class" or base.epochs is not None:
         raise ValueError("Ablation (c) requires a text method with validation early stopping")
+    if batch not in ("full", "main", "interior"):
+        raise ValueError("Unknown ablation batch")
     runs = []
     for text, count, fraction, seed in product(TEXT_ENCODERS, DESCRIPTION_COUNTS, IMAGE_FRACTIONS, SEEDS):
+        on_axis = fraction == 1.0 or count == 10
+        if (batch == "main" and not on_axis) or (batch == "interior" and on_axis):
+            continue
         cfg = replace(base, text=text, desc_per_image=count, image_fraction=fraction)
         fraction_name = format(fraction, "g").replace(".", "p")
         experiment = f"ablation_c_{cfg.name}_d{count}_f{fraction_name}"
@@ -64,15 +70,39 @@ def require_metrics_ready() -> None:
 
 def run_ablation(base: TrainConfig, root: Path = RESULTS_DIR, *, accuracy_only: bool = False,
                  texts=TEXT_ENCODERS, counts=DESCRIPTION_COUNTS, fractions=IMAGE_FRACTIONS,
-                 seeds=SEEDS) -> None:
+                 seeds=SEEDS, batch: str = "full", resume: bool = False) -> None:
     """Run owner A's validation comparisons; cache outputs when using temporary accuracy."""
     if not accuracy_only:
         require_metrics_ready()
-    runs = [(name, seed, cfg) for name, seed, cfg in build_runs(base)
+    runs = [(name, seed, cfg) for name, seed, cfg in build_runs(base, batch)
             if cfg.text in texts and cfg.desc_per_image in counts
             and cfg.image_fraction in fractions and seed in seeds]
     if not runs:
         raise ValueError("No runs match the selected ablation settings")
+    if resume:
+        pending = []
+        for name, seed, cfg in runs:
+            path = Path(root) / name / "val" / f"seed{seed}.json"
+            if not path.exists():
+                pending.append((name, seed, cfg))
+                continue
+            record = json.loads(path.read_text())
+            if record["config"] != cfg.to_dict():
+                raise ValueError(f"Cannot resume {name}: saved configuration differs")
+            for key in ("embeddings_file", "checkpoint_file"):
+                if not (ROOT / record["extra"].get(key, "missing")).is_file():
+                    raise ValueError(f"Cannot resume {name}: missing {key}")
+            with np.load(ROOT / record["extra"]["embeddings_file"], allow_pickle=False) as cache:
+                required = {"img_emb", "img_y", "protos", "proto_y", "txt_emb", "txt_img_idx",
+                            "eval_classes", "stage_name", "seed", "config"}
+                if not required.issubset(cache.files) or int(cache["seed"]) != seed:
+                    raise ValueError(f"Cannot resume {name}: incomplete embedding metadata")
+                if json.loads(str(cache["config"])) != cfg.to_dict():
+                    raise ValueError(f"Cannot resume {name}: embedding configuration differs")
+            print(f"Keeping completed {name}, seed={seed}", flush=True)
+        runs = pending
+        if not runs:
+            return
     stage, raw = load_stage("val"), load_raw()
     if accuracy_only:
         def eval_fn(model):
@@ -85,7 +115,9 @@ def run_ablation(base: TrainConfig, root: Path = RESULTS_DIR, *, accuracy_only: 
         assert_no_test_classes(raw, stage.fit_classes)
         assert_no_test_classes(raw, stage.y_train)
         print(f"Starting {experiment}, seed={seed}", flush=True)
+        started = time.perf_counter()
         result = fit(cfg, stage, seed, eval_fn=eval_fn)
+        fit_seconds = time.perf_counter() - started
         model = result.model
         arrays = collect_embeddings(model, stage)
         prediction = arrays["proto_y"][(arrays["img_emb"] @ arrays["protos"].T).argmax(axis=1)]
@@ -95,7 +127,7 @@ def run_ablation(base: TrainConfig, root: Path = RESULTS_DIR, *, accuracy_only: 
                       "chance_acc": 1.0 / len(stage.eval_classes)}
         else:
             scores = metrics.evaluate(**metric_inputs(arrays))
-        embedding_path = save_embeddings(experiment, seed, arrays)
+        embedding_path = save_embeddings(experiment, seed, arrays, config=cfg.to_dict())
         checkpoint_path = save_checkpoint(experiment, seed, result, cfg)
         predictions_path = save_predictions(experiment, "val", seed, stage.files_eval,
                                             stage.y_eval, prediction, root=root,
@@ -115,6 +147,9 @@ def run_ablation(base: TrainConfig, root: Path = RESULTS_DIR, *, accuracy_only: 
                 "pending_metrics": ["p50", "r1", "r5", "r10"] if accuracy_only else [],
                 "embeddings_file": embedding_path.relative_to(ROOT).as_posix(),
                 "checkpoint_file": checkpoint_path.relative_to(ROOT).as_posix(),
+                "fit_seconds": fit_seconds,
+                "wall_seconds": time.perf_counter() - started,
+                "device": str(model.device),
             },
         )
         print(f"Finished {experiment}, seed={seed}, acc={scores['acc']:.6f}, "
@@ -125,6 +160,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", action="store_true", help="Start the explicitly selected validation runs")
     parser.add_argument("--accuracy-only", action="store_true", help="Use temporary accuracy and cache retrieval inputs")
+    parser.add_argument("--batch", choices=("full", "main", "interior"), default="main",
+                        help="Main is the required 36-run one-factor plan; interior is optional")
+    parser.add_argument("--resume", action="store_true", help="Keep matching runs with complete cached artifacts")
     parser.add_argument("--texts", nargs="+", choices=TEXT_ENCODERS, default=list(TEXT_ENCODERS))
     parser.add_argument("--desc-counts", nargs="+", type=int, choices=DESCRIPTION_COUNTS, default=list(DESCRIPTION_COUNTS))
     parser.add_argument("--image-fractions", nargs="+", type=float, choices=IMAGE_FRACTIONS, default=list(IMAGE_FRACTIONS))
@@ -140,14 +178,14 @@ def main() -> None:
                        max_epochs=args.max_epochs, patience=args.patience)
     if not args.run:
         plan = [{"experiment": name, "seed": seed, "config": cfg.to_dict()}
-                for name, seed, cfg in build_runs(base)
+                for name, seed, cfg in build_runs(base, args.batch)
                 if cfg.text in args.texts and cfg.desc_per_image in args.desc_counts
                 and cfg.image_fraction in args.image_fractions and seed in args.seeds]
         print(json.dumps({"status": "plan_only", "runs": plan}, indent=2))
         return
     run_ablation(base, root=args.output_root, accuracy_only=args.accuracy_only,
                  texts=args.texts, counts=args.desc_counts,
-                 fractions=args.image_fractions, seeds=args.seeds)
+                 fractions=args.image_fractions, seeds=args.seeds, batch=args.batch, resume=args.resume)
 
 
 if __name__ == "__main__":
