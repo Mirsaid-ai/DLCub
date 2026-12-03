@@ -1,0 +1,16 @@
+data/
+checkpoints/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.ipynb_checkpoints/
+# course handout (not ours to redistribute)
+ECE_685D_*.pdf
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
