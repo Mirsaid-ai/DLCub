@@ -1,0 +1,178 @@
+{
+  "experiment": "ablation_c_infonce_bow_d5_f1",
+  "split": "val",
+  "seed": 1,
+  "metrics": {
+    "acc": 0.5136705265811254,
+    "p50": null,
+    "r1": null,
+    "r5": null,
+    "r10": null,
+    "chance_acc": 0.02
+  },
+  "config": {
+    "method": "infonce",
+    "text": "bow",
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "batch_size": 256,
+    "max_epochs": 100,
+    "patience": 5,
+    "epochs": null,
+    "img_hidden": 512,
+    "img_input": "l2",
+    "tau_init": 0.07,
+    "learn_tau": true,
+    "emb_dim": 128,
+    "lstm_hidden": 512,
+    "desc_per_image": 5,
+    "image_fraction": 1.0
+  },
+  "num_trainable": 1461249,
+  "best_epoch": 12,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 5.091238170418523,
+      "tau": 0.07000239938497543,
+      "score": 0.2395853729812725,
+      "seconds": 0.42
+    },
+    {
+      "epoch": 2,
+      "loss": 4.525181628754169,
+      "tau": 0.06966014951467514,
+      "score": 0.341656437081858,
+      "seconds": 0.42
+    },
+    {
+      "epoch": 3,
+      "loss": 4.321217967519756,
+      "tau": 0.06952563673257828,
+      "score": 0.4020942197551636,
+      "seconds": 0.4
+    },
+    {
+      "epoch": 4,
+      "loss": 4.165731675469687,
+      "tau": 0.06912381201982498,
+      "score": 0.4299464913327945,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 5,
+      "loss": 4.023573183800402,
+      "tau": 0.06855674088001251,
+      "score": 0.466687627188786,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 6,
+      "loss": 3.9170833791078077,
+      "tau": 0.06788541376590729,
+      "score": 0.4552564096155664,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 7,
+      "loss": 3.8492634052015373,
+      "tau": 0.06708674877882004,
+      "score": 0.4487495895214946,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 8,
+      "loss": 3.7584897084522124,
+      "tau": 0.06614607572555542,
+      "score": 0.49567156290548203,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 9,
+      "loss": 3.679318169034425,
+      "tau": 0.06498618423938751,
+      "score": 0.5091391066730536,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 10,
+      "loss": 3.579369257176901,
+      "tau": 0.06386829167604446,
+      "score": 0.4668125222822424,
+      "seconds": 0.36
+    },
+    {
+      "epoch": 11,
+      "loss": 3.4990045220128834,
+      "tau": 0.06256019324064255,
+      "score": 0.492183853338731,
+      "seconds": 0.36
+    },
+    {
+      "epoch": 12,
+      "loss": 3.4339094646734565,
+      "tau": 0.061361994594335556,
+      "score": 0.5136705265811254,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 13,
+      "loss": 3.393244433839085,
+      "tau": 0.06021398678421974,
+      "score": 0.49209372643345034,
+      "seconds": 0.38
+    },
+    {
+      "epoch": 14,
+      "loss": 3.3158930768767907,
+      "tau": 0.05896967649459839,
+      "score": 0.47192800308643695,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 15,
+      "loss": 3.251235963942294,
+      "tau": 0.057812049984931946,
+      "score": 0.4884819333295423,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 16,
+      "loss": 3.2167327476024425,
+      "tau": 0.05676726624369621,
+      "score": 0.465961420729961,
+      "seconds": 0.38
+    },
+    {
+      "epoch": 17,
+      "loss": 3.126195602546799,
+      "tau": 0.05569002404808998,
+      "score": 0.4566526779982554,
+      "seconds": 0.38
+    }
+  ],
+  "extra": {
+    "ablation": "c",
+    "selection_split": "val",
+    "test_evaluated": false,
+    "best_score": 0.5136705265811254,
+    "best_epoch_at_cap": false,
+    "fit_images": 4702,
+    "fit_classes": 100,
+    "eval_images": 2355,
+    "predictions_file": "seed1_predictions.npz",
+    "metrics_scope": "temporary_per_class_top1_only",
+    "pending_metrics": [
+      "p50",
+      "r1",
+      "r5",
+      "r10"
+    ],
+    "embeddings_file": "data/cache/validation_embeddings/ablation_c_infonce_bow_d5_f1/val/seed1.npz",
+    "checkpoint_file": "checkpoints/ablation_c_infonce_bow_d5_f1/val/seed1.pt",
+    "fit_seconds": 6.465000700001838,
+    "wall_seconds": 7.856359600002179,
+    "device": "cuda"
+  },
+  "saved_at": "2026-12-03 14:30:37"
+}
