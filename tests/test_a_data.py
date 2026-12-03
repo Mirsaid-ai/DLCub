@@ -413,3 +413,39 @@ def test_small_validation_sweep_saves_all_trials_and_selects_from_json(raw_world
     assert json.loads((tmp_path / "cca_val_selection.json").read_text()) == selected
     assert all(row["extra"]["metrics_scope"] == "temporary_per_class_top1_only" for row in records)
     assert all(row["metrics"]["p50"] is None for row in records)
+
+
+def test_ablation_c_plan_covers_all_72_matched_configurations():
+    from itertools import product
+    from scripts.sweep_ablation_c import build_runs
+    from zsl.train import TrainConfig
+
+    base = TrainConfig(lr=3e-4, batch_size=64, max_epochs=80, patience=7)
+    runs = build_runs(base)
+    assert len(runs) == len({(name, seed) for name, seed, _ in runs}) == 72
+    actual = {(cfg.text, cfg.desc_per_image, cfg.image_fraction, seed) for _, seed, cfg in runs}
+    assert actual == set(product(("lstm", "bow"), (1, 2, 5, 10), (0.25, 0.5, 1.0), (0, 1, 2)))
+    for _, _, cfg in runs:
+        assert cfg.lr == base.lr and cfg.batch_size == base.batch_size
+        assert cfg.max_epochs == base.max_epochs and cfg.patience == base.patience
+        assert cfg.method == base.method and cfg.epochs is None
+    assert base.text == "lstm" and base.desc_per_image == 10 and base.image_fraction == 1.0
+    with pytest.raises(ValueError, match="text method"):
+        build_runs(TrainConfig(method="class"))
+
+
+def test_ablation_c_blocks_before_data_loading_when_metrics_are_a_stub(monkeypatch):
+    from scripts import sweep_ablation_c as ablation
+    from zsl.train import TrainConfig
+
+    def stub(*args, **kwargs):
+        raise NotImplementedError("C")
+
+    def reject_start(*args, **kwargs):
+        raise AssertionError("Ablation started before owner C's evaluator was ready")
+
+    monkeypatch.setattr(ablation.metrics, "evaluate", stub)
+    monkeypatch.setattr(ablation, "load_stage", reject_start)
+    monkeypatch.setattr(ablation, "fit", reject_start)
+    with pytest.raises(RuntimeError, match="No training has started"):
+        ablation.run_ablation(TrainConfig())
