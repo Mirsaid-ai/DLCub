@@ -8,6 +8,7 @@ from scipy import sparse
 
 from zsl import data
 from zsl.cca import PCACCA, _CenteredPCA
+from zsl.predictions import load_predictions, predict_classes, save_predictions
 from zsl.text import PAD, UNK, Vocab, fit_tfidf, tokenize
 
 needs_data = pytest.mark.skipif(not (data.RAW_DIR / "xlsa17").exists(),
@@ -313,3 +314,46 @@ def test_real_description_class_listing_ignores_non_directories(real_raw):
     directories = {entry.name for entry in data.TEXT_DIR.iterdir() if entry.is_dir()}
     assert len(directories) == 200
     assert directories == set(real_raw.class_names)
+
+
+def test_predictions_return_class_ids_instead_of_prototype_positions():
+    class Model:
+        def class_prototypes(self, class_ids):
+            return np.array([[1., 0.], [0., 1.]])
+
+        def encode_images(self, X):
+            return X
+
+    model = Model()
+    X = np.array([[0., 1.], [1., 0.], [0.5, 0.5]])
+    np.testing.assert_array_equal(predict_classes(model, X, np.array([19, 3])), [3, 19, 19])
+    assert predict_classes(model, X[:0], np.array([19, 3])).shape == (0,)
+    with pytest.raises(ValueError, match="nonempty and unique"):
+        predict_classes(model, X, np.array([3, 3]))
+
+
+def test_prediction_archive_preserves_files_labels_and_candidate_order(tmp_path):
+    files = ["003.Bird/a photo.jpg", "019.Bird/b.jpg"]
+    candidates = np.array([19, 3, 42])
+    path = save_predictions("pcacca_desc", "val", 0, files, np.array([3, 19]),
+                            np.array([19, 42]), root=tmp_path, class_ids=candidates)
+    assert path == tmp_path / "pcacca_desc" / "val" / "seed0_predictions.npz"
+    result = load_predictions("pcacca_desc", "val", 0, root=tmp_path)
+    assert result["image_files"].tolist() == files
+    assert result["image_files"].dtype.kind == "U"
+    np.testing.assert_array_equal(result["y_true"], [3, 19])
+    np.testing.assert_array_equal(result["y_pred"], [19, 42])
+    np.testing.assert_array_equal(result["class_ids"], candidates)
+    save_predictions("pcacca_attr", "val", 0, files, np.array([3, 19]),
+                     np.array([19, 19]), root=tmp_path)
+    np.testing.assert_array_equal(load_predictions("pcacca_attr", "val", 0, root=tmp_path)["class_ids"],
+                                  [3, 19])
+
+
+def test_prediction_archive_rejects_misaligned_or_invalid_labels(tmp_path):
+    with pytest.raises(ValueError, match="matching lengths"):
+        save_predictions("x", "val", 0, ["a.jpg"], np.array([1, 2]), np.array([1]), root=tmp_path)
+    with pytest.raises(ValueError, match="belong to class_ids"):
+        save_predictions("x", "val", 0, ["a.jpg"], np.array([1]), np.array([2]), root=tmp_path)
+    with pytest.raises(ValueError, match="integer array"):
+        save_predictions("x", "val", 0, ["a.jpg"], np.array([1.5]), np.array([1]), root=tmp_path)
