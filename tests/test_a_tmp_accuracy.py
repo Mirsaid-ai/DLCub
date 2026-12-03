@@ -27,6 +27,8 @@ def test_temporary_accuracy_matches_owner_c_when_available():
     prototypes = np.eye(len(classes))
     rows = {int(c): i for i, c in enumerate(classes)}
     images = prototypes[[rows[int(c)] for c in prediction]]
+    # Supply at least 50 candidates so the shared evaluator can also compute P@50.
+    images, truth, prediction = (np.repeat(values, 9, axis=0) for values in (images, truth, prediction))
     try:
         shared = evaluate(images, truth, prototypes, classes)
     except NotImplementedError:
@@ -45,3 +47,19 @@ def test_ablation_main_and_interior_batches_partition_the_full_grid():
     assert main | interior == full
     assert all(cfg.image_fraction == 1.0 or cfg.desc_per_image == 10
                for _, _, cfg in build_runs(batch="main"))
+
+
+def test_table_aggregation_uses_sample_sd_and_preserves_missing_metrics():
+    from scripts.make_tables import aggregate, latex_value
+
+    rows = [{"experiment": "example", "seed": seed, "config": {}, "extra": {},
+             "num_trainable": 12,
+             "metrics": dict(acc=value, p50=None, r1=None, r5=None, r10=None)}
+            for seed, value in enumerate((0.2, 0.4, 0.6))]
+    group, = aggregate(rows)
+    assert group["acc_mean"] == pytest.approx(0.4)
+    assert group["acc_std"] == pytest.approx(0.2)
+    assert group["p50_mean"] is None and latex_value(group, "p50") == "Pending"
+    for row in rows:
+        row["config"]["side"] = "attr"
+    assert latex_value(aggregate(rows)[0], "r1") == "N/A"

@@ -1,0 +1,23 @@
+{
+  "stage": "val",
+  "runs": 36,
+  "max_epochs": 100,
+  "by_encoder": {
+    "lstm": {
+      "runs": 18,
+      "best_epoch_equals_100": 0,
+      "stopped_at_cap": 0,
+      "min_best_epoch": 5,
+      "max_best_epoch": 38,
+      "max_last_epoch": 43
+    },
+    "bow": {
+      "runs": 18,
+      "best_epoch_equals_100": 0,
+      "stopped_at_cap": 0,
+      "min_best_epoch": 3,
+      "max_best_epoch": 32,
+      "max_last_epoch": 37
+    }
+  }
+}

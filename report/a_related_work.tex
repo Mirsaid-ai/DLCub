@@ -1,0 +1,37 @@
+% Owner A draft: literature-review items (iii) and (iv).
+\paragraph{(iii) CCA, PCA, and linear factor models.}
+Canonical correlation analysis finds paired linear projections of two views that
+maximize their correlation, subject to within-view normalization
+\citep{hotelling1936relations,hardoon2004cca}. PCA instead describes variation
+within one view. Separate PCA projections therefore do not by themselves align
+images and descriptions: a high-variance image direction need not correspond to
+a high-variance text direction. In our pipeline, PCA first reduces each view's
+dimension, and ridge CCA subsequently uses the cross-covariance of paired examples.
+This compression can discard low-variance but useful shared information, motivating
+the validation sweep over image PCA dimensions.
+
+The connection to the course's linear factor models is a shared latent source.
+Probabilistic PCA models one observation as
+$x=Wz+\mu+\epsilon$, with Gaussian $z$ and isotropic observation noise.
+Bach and Jordan's probabilistic CCA model uses two observations of a shared
+Gaussian latent variable,
+$x=W_xz+\mu_x+\epsilon_x$ and $y=W_yz+\mu_y+\epsilon_y$,
+with independent, view-specific noise and unrestricted covariance within each
+view \citep{bach2005probabilistic}. Their maximum-likelihood construction recovers
+the CCA solution. This interpretation separates dependence shared across views
+from variation confined to one view. Our implementation is the regularized
+linear covariance solution; it does not fit a nonlinear latent-variable model.
+
+\paragraph{(iv) Pretraining classes are part of the training history.}
+A frozen image encoder can already encode supervision about a purportedly
+unseen test species. Removing that species from the small alignment-training
+split does not undo its exposure during image-feature pretraining.
+\citet{xian2018evaluation} identified this problem in standard zero-shot
+benchmarks and introduced proposed splits whose test classes do not occur
+among the ImageNet-1K pretraining classes. This distinction concerns class
+overlap, not merely duplicate photographs. We use the released ResNet-101
+features and proposed split under Option F. Separately, vocabulary, TF-IDF,
+PCA, CCA, normalization statistics, and model selection obey the project's
+fit/evaluation separation. Avoiding pretraining overlap and avoiding
+downstream fitted-data leakage are distinct requirements; satisfying either
+one alone is insufficient.
