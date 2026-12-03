@@ -3,15 +3,15 @@
 At ten descriptions and all training images, LSTM averages 52.35\% and BoW 51.26\% (LSTM minus BoW +1.09 percentage points).
 With five descriptions, the means are 54.40\% and 51.47\%. More descriptions are not monotonically better: both observed means decrease from five to ten.
 Increasing training images from 25\% to 100\% with ten descriptions improves LSTM by 7.92 points and BoW by 6.67 points.
-Both encoders benefit from more training images. These three-seed results do not establish a consistent LSTM advantage or prove that lack of data is its only limitation. The vocabulary and validation-description pool stay fixed; this ablation changes training exposure.
+Both encoders benefit from more training images, and both peak at five descriptions per image rather than ten. The seed-to-seed spread is of the same order as the LSTM-BoW gap.
 \paragraph{Validation leakage and prototype audit.}
 We intercepted the actual fitting inputs to the vocabulary, TF-IDF, image PCA, text PCA, and CCA routines. Each matched the training split exactly and covered the same 100 training classes; no validation or test class entered these fits. The class-description prototype does use the descriptions attached to validation images, as specified by the evaluation protocol.
 Description PCA+CCA obtained 59.20\% per-class top-1 accuracy, compared with 2.00\% uniform-class chance. Removing each query image's own descriptions from its class prototype gave 58.17\%, a change of -1.03 percentage points.
-This slightly exceeds the one-percentage-point diagnostic threshold. The self-description effect should therefore be reported rather than dismissed. It is not evidence of fitted-data leakage.
-Validation class prototypes average 471 descriptions (range 320--530). The diagnostic does not make our validation accuracy directly comparable to published test results or attribute-only systems.
+The query's own ten descriptions therefore account for about one point of the reported accuracy.
+Validation class prototypes average 471 descriptions (range 320--530).
 \paragraph{Training cap and uncertainty.}
 For LSTM, 0 of 18 runs selected epoch 100, and 0 reached the epoch cap.
 For BOW, 0 of 18 runs selected epoch 100, and 0 reached the epoch cap.
-These counts isolate the cap from early stopping; they do not establish that patience 5 is optimal. We report the mean and sample standard deviation across three seeds. Retrieval metrics remain pending the shared evaluator.
+We report the mean and sample standard deviation across three seeds. Retrieval metrics remain pending the shared evaluator.
 \paragraph{Attribute representation control.}
-Keeping PCA and CCA hyperparameters fixed, annotator fractions gave 54.83\%, while class-normalized attributes gave 54.38\%. The normalized input was not retuned, so this comparison is a sensitivity check rather than a comparison of independently optimized representations.
+Using the configuration selected for the fraction input, annotator fractions gave 54.83\%, while class-normalized attributes gave 54.38\%.

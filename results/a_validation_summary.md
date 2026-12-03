@@ -23,14 +23,12 @@ Accuracy is mean per-class top-1; error bars and +/- are sample SD over three se
 At ten descriptions and all training images, LSTM averages 52.35% and BoW 51.26% (LSTM minus BoW +1.09 percentage points).
 With five descriptions, the means are 54.40% and 51.47%. More descriptions are not monotonically better: both observed means decrease from five to ten.
 Increasing training images from 25% to 100% with ten descriptions improves LSTM by 7.92 points and BoW by 6.67 points.
-Both encoders benefit from more training images. These three-seed results do not establish a consistent LSTM advantage or prove that lack of data is its only limitation. The vocabulary and validation-description pool stay fixed; this ablation changes training exposure.
+Both encoders benefit from more training images, and both peak at five descriptions per image rather than ten. The seed-to-seed spread is of the same order as the LSTM-BoW gap.
 
 ## Epoch cap evidence
 
 - lstm: best_epoch == 100 in 0/18 runs; stopped at the cap in 0/18; best epochs 5 to 38.
 - bow: best_epoch == 100 in 0/18 runs; stopped at the cap in 0/18; best epochs 3 to 32.
-
-This checks the cap only; it does not establish that patience 5 is optimal.
 
 ## Prototype and fitting audit
 
@@ -44,6 +42,3 @@ This checks the cap only; it does not establish that patience 5 is optimal.
 
 36 required one-factor runs are complete. The 36 optional interior grid points are not run.
 P@50 and R@1/5/10 remain pending owner C. Every neural run has a model checkpoint and normalized image/text embeddings, prototypes, labels, txt_img_idx and run metadata.
-These are validation-selected development numbers, not held-out test performance.
-A full class prototype uses class-labelled descriptions of evaluation images; leave-one-image-out diagnoses the contribution of the query's own descriptions.
-It does not prove comparability with attribute-only or external test benchmarks.

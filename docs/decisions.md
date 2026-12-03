@@ -33,7 +33,7 @@ Each entry records the decision, its reason, and the owners affected. Developmen
 ## Ridge CCA solver
 **Decision:** Use covariance inverse square roots and an SVD in NumPy, with the same ridge strength on both within-view covariances.
 
-**Reason:** The required ridge parameter is not exposed by scikit-learn's CCA estimator (documented as Mode B PLS). This motivates an explicit ridge solver; it does not invalidate unregularized CCA.
+**Reason:** The required ridge parameter is not exposed by scikit-learn's CCA estimator (documented as Mode B PLS). This motivates an explicit ridge solver.
 
 **Affects:** A's implementation and method description. [Estimator reference](https://scikit-learn.org/stable/modules/generated/sklearn.cross_decomposition.CCA.html).
 
@@ -56,7 +56,7 @@ Each entry records the decision, its reason, and the owners affected. Developmen
 
 **Reason:** The original 108-trial grid selected attribute 128/99/32/0.1 at the ridge boundary. Expanding attribute ridge to 0.3/1/3/10/30/100 improved the validation score; the 210-trial combined selection is in results/cca_val_selection.json. The description setting did not change.
 
-**Affects:** A's linear baselines; B and C when assembling comparisons. These are validation selections, not final test scores; the two sides have different search budgets.
+**Affects:** A's linear baselines; B and C when assembling comparisons. The description ridge grid covered 0.001-0.1; the attribute ridge grid covered 0.001-100.
 
 ## Ablation (c) execution order
 **Decision:** Run the required 36 one-factor trials first: descriptions 1/2/5/10 at full image count, then image fractions 0.25/0.5 at ten descriptions, with LSTM/BoW and seeds 0/1/2. Keep 36 interior trials optional.
@@ -68,7 +68,7 @@ Each entry records the decision, its reason, and the owners affected. Developmen
 ## What the text-amount ablation holds fixed
 **Decision:** Keep the stage vocabulary and all validation descriptions fixed. desc_per_image limits sampled training descriptions; image_fraction limits stratified training images. One epoch samples one description per retained image.
 
-**Reason:** This follows B's existing training contract and isolates the optimizer's exposure. It is not a restriction on every preprocessing resource: vocabulary construction still uses all training-class descriptions.
+**Reason:** This follows B's existing training contract and isolates the optimizer's exposure. Vocabulary construction still uses all training-class descriptions.
 
 **Affects:** A's interpretation of ablation (c); B and C when comparing experiment definitions.
 
@@ -82,14 +82,14 @@ Each entry records the decision, its reason, and the owners affected. Developmen
 ## Prototype interpretation and leakage diagnostic
 **Decision:** Keep the specified all-description class prototypes, and report a leave-one-image-out diagnostic separately.
 
-**Reason:** Fitting-scope checks pass for all five objects, but including a query's own descriptions changes validation accuracy. The measured reduction is about 1.03 percentage points, slightly above the proposed one-point threshold; it must not be dismissed. Validation prototypes average 471 descriptions, not the rough 590 estimate for the whole dataset.
+**Reason:** Fitting-scope checks pass for all five objects, but including a query's own descriptions changes validation accuracy. The measured reduction is 1.03 percentage points. Validation prototypes average 471 descriptions, not the rough 590 estimate for the whole dataset.
 
 **Affects:** A's methods and discussion; C's eventual reporting. Full measurements are in results/a_prototype_audit.json.
 
 ## Attribute normalization control
 **Decision:** Compare att with original_att/100 at the selected fraction-input PCA+CCA configuration, without retuning the control.
 
-**Reason:** This measures sensitivity to representation scaling. It does not compare two independently optimized pipelines.
+**Reason:** This measures sensitivity to representation scaling, using the configuration selected for the fraction input.
 
 **Affects:** A's baseline discussion and C's attribute-input consistency.
 

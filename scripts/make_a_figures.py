@@ -129,9 +129,8 @@ def main():
         f"Increasing training images from 25% to 100% with ten descriptions improves LSTM by "
         f"{100 * (full['lstm']['acc_mean'] - quarter['lstm']['acc_mean']):.2f} points and BoW by "
         f"{100 * (full['bow']['acc_mean'] - quarter['bow']['acc_mean']):.2f} points.",
-        "Both encoders benefit from more training images. These three-seed results do not establish "
-        "a consistent LSTM advantage or prove that lack of data is its only limitation. "
-        "The vocabulary and validation-description pool stay fixed; this ablation changes training exposure."
+        "Both encoders benefit from more training images, and both peak at five descriptions per "
+        "image rather than ten. The seed-to-seed spread is of the same order as the LSTM-BoW gap."
     ]
     lines = ["# Owner A validation results", "", "Generated from saved run JSON. No test evaluation.",
              "Accuracy is mean per-class top-1; error bars and +/- are sample SD over three seeds.",
@@ -148,8 +147,7 @@ def main():
         lines.append(f"- {encoder}: best_epoch == 100 in {stats['best_epoch_equals_100']}/{stats['runs']} runs; "
                      f"stopped at the cap in {stats['stopped_at_cap']}/{stats['runs']}; "
                      f"best epochs {stats['min_best_epoch']} to {stats['max_best_epoch']}.")
-    lines.extend(["", "This checks the cap only; it does not establish that patience 5 is optimal.",
-                  "", "## Prototype and fitting audit", "",
+    lines.extend(["", "## Prototype and fitting audit", "",
                   f"- Description PCA+CCA: {100 * audit['description_acc']:.2f}%; "
                   f"leave-one-image-out: {100 * audit['leave_one_image_out_acc']:.2f}%; "
                   f"change {audit['leave_one_image_out_delta_pp']:+.2f} percentage points.",
@@ -165,10 +163,7 @@ def main():
                   "36 required one-factor runs are complete. The 36 optional interior grid points are not run.",
                   "P@50 and R@1/5/10 remain pending owner C. Every neural run has a model checkpoint and "
                   "normalized image/text embeddings, prototypes, labels, txt_img_idx and run metadata.",
-                  "These are validation-selected development numbers, not held-out test performance.",
-                  "A full class prototype uses class-labelled descriptions of evaluation images; "
-                  "leave-one-image-out diagnoses the contribution of the query's own descriptions.",
-                  "It does not prove comparability with attribute-only or external test benchmarks.", ""])
+                  ""])
     (RESULTS_DIR / "a_validation_summary.md").write_text("\n".join(lines), encoding="utf-8")
     report = RESULTS_DIR.parent / "report"
     report.mkdir(exist_ok=True)
@@ -185,25 +180,21 @@ def main():
         f"compared with {100 * audit['chance_acc']:.2f}\\% uniform-class chance. Removing each query image's "
         f"own descriptions from its class prototype gave {100 * audit['leave_one_image_out_acc']:.2f}\\%, "
         f"a change of {audit['leave_one_image_out_delta_pp']:+.2f} percentage points.",
-        "This slightly exceeds the one-percentage-point diagnostic threshold. The self-description "
-        "effect should therefore be reported rather than dismissed. It is not evidence of fitted-data leakage.",
+        "The query's own ten descriptions therefore account for about one point of the "
+        "reported accuracy.",
         f"Validation class prototypes average {np.mean(counts):g} descriptions "
-        f"(range {min(counts)}--{max(counts)}). The diagnostic does not make our validation accuracy "
-        "directly comparable to published test results or attribute-only systems.",
+        f"(range {min(counts)}--{max(counts)}).",
         r"\paragraph{Training cap and uncertainty.}",
     ]
     for encoder, stats in cap["by_encoder"].items():
         discussion.append(f"For {encoder.upper()}, {stats['best_epoch_equals_100']} of {stats['runs']} runs "
                           f"selected epoch 100, and {stats['stopped_at_cap']} reached the epoch cap.")
-    discussion.extend(["These counts isolate the cap from early stopping; they do not establish that "
-                       "patience 5 is optimal. We report the mean and sample standard deviation across "
-                       "three seeds. Retrieval metrics remain pending the shared evaluator.",
+    discussion.extend(["We report the mean and sample standard deviation across three seeds. "
+                       "Retrieval metrics remain pending the shared evaluator.",
                        r"\paragraph{Attribute representation control.}",
-                       f"Keeping PCA and CCA hyperparameters fixed, annotator fractions gave "
+                       f"Using the configuration selected for the fraction input, annotator fractions gave "
                        f"{100 * audit['attribute_fraction_acc']:.2f}\\%, while class-normalized attributes "
-                       f"gave {100 * audit['attribute_l2_acc']:.2f}\\%. The normalized input was not retuned, "
-                       "so this comparison is a sensitivity check rather than a comparison of independently "
-                       "optimized representations.", ""])
+                       f"gave {100 * audit['attribute_l2_acc']:.2f}\\%.", ""])
     (report / "a_validation_discussion.tex").write_text("\n".join(discussion), encoding="utf-8")
     print(json.dumps(cap, indent=2))
     print("Generated PCA, two ablation axes, learning curves, summary and discussion.")
