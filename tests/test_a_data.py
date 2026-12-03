@@ -1,10 +1,13 @@
 """Role A regression tests for preprocessing, split isolation and the linear baseline."""
 import pickle
+import copy
 
 import numpy as np
 import pytest
+from scipy import sparse
 
 from zsl import data
+from zsl.cca import PCACCA, _CenteredPCA
 from zsl.text import PAD, UNK, Vocab, fit_tfidf, tokenize
 
 
@@ -115,3 +118,119 @@ def test_stage_rejects_test_images_hidden_in_fit_indices(raw_world):
     raw.locs["train"][0] = raw.locs["test_unseen"][0]
     with pytest.raises(AssertionError, match="test classes used for fitting"):
         data.load_stage("val")
+
+
+def test_pcacca_is_classical_regularized_cca_and_normalizes_outputs():
+    rng = np.random.default_rng(4)
+    latent = rng.normal(size=(80, 3))
+    X = latent @ rng.normal(size=(3, 12)) + rng.normal(scale=0.05, size=(80, 12))
+    Y = latent @ rng.normal(size=(3, 7)) + rng.normal(scale=0.05, size=(80, 7))
+    model = PCACCA(8, 6, 99, 0.1, side="attr").fit(X, Y)
+    assert model.effective_components == 6
+    assert model.num_trainable() == 0 and not model.has_text
+    assert model.encode_texts([[2]]) is None
+    for output in (model.encode_images(X), model.encode_other(Y)):
+        assert output.shape == (80, 6)
+        np.testing.assert_allclose(np.linalg.norm(output, axis=1), 1, atol=1e-10)
+    xp = model.image_pca.transform(X) - model.mean_x
+    yp = model.other_pca.transform(Y) - model.mean_y
+    Cxx = xp.T @ xp / 79 + 0.1 * np.eye(8)
+    Cyy = yp.T @ yp / 79 + 0.1 * np.eye(6)
+    Cxy = xp.T @ yp / 79
+    np.testing.assert_allclose(model.Wx.T @ Cxx @ model.Wx, np.eye(6), atol=1e-9)
+    np.testing.assert_allclose(model.Wy.T @ Cyy @ model.Wy, np.eye(6), atol=1e-9)
+    np.testing.assert_allclose(model.Wx.T @ Cxy @ model.Wy,
+                               np.diag(model.canonical_correlations[:6]), atol=1e-9)
+
+
+def test_pcacca_clips_attribute_rank_and_sample_count():
+    rng = np.random.default_rng(7)
+    X = rng.normal(size=(40, 12))
+    attributes = np.repeat(rng.normal(size=(4, 10)), 10, axis=0)
+    model = PCACCA(100, 100, 100, 0, side="attr").fit(X, attributes)
+    assert model.effective_other_pca == model.effective_components == 3
+    small = PCACCA(99, 99, 99, 0.1).fit(X[:3], rng.normal(size=(3, 10)))
+    assert small.effective_components == 2
+    with pytest.raises(ValueError, match="nonconstant"):
+        PCACCA(2, 2, 2, 0.1).fit(np.ones((4, 3)), np.ones((4, 3)))
+
+
+def test_sparse_pca_is_centered_and_matches_dense_pca_without_densifying(monkeypatch):
+    values = np.random.default_rng(5).normal(size=(40, 15)) + 8
+    matrix = sparse.csr_matrix(values)
+    dense_pca, sparse_pca = _CenteredPCA(), _CenteredPCA()
+    dense_scores = dense_pca.fit_transform(values, 4)
+
+    def reject_dense(*args, **kwargs):
+        raise AssertionError("Sparse corpus must not be densified")
+
+    monkeypatch.setattr(sparse.csr_matrix, "toarray", reject_dense)
+    scores = sparse_pca.fit_transform(matrix, 4)
+    np.testing.assert_allclose(scores.mean(axis=0), 0, atol=1e-10)
+    np.testing.assert_allclose(scores, dense_scores, atol=1e-8)
+
+
+@pytest.mark.parametrize("side", ["desc", "attr"])
+def test_pcacca_stage_prototypes_and_eval_isolation(raw_world, side):
+    raw, _ = raw_world
+    rng = np.random.default_rng(11)
+    raw.features = rng.normal(size=raw.features.shape)
+    raw.att_original = rng.uniform(0, 100, size=raw.att_original.shape)
+    stage = data.load_stage("val")
+    model = PCACCA(3, 3, 3, 0.01, side=side).fit_stage(stage, raw)
+    class_ids = np.concatenate((stage.eval_classes, stage.fit_classes[::-1]))
+    prototypes = model.class_prototypes(class_ids)
+    np.testing.assert_allclose(np.linalg.norm(prototypes, axis=1), 1, atol=1e-10)
+    if side == "desc":
+        expected = []
+        for class_id in class_ids:
+            tokens = [sentence for pool, labels in ((stage.desc_train, stage.y_train),
+                                                     (stage.desc_eval, stage.y_eval))
+                      for sentences, owner in zip(pool, labels) if owner == class_id
+                      for sentence in sentences]
+            mean = model.encode_texts(tokens).mean(axis=0)
+            expected.append(mean / np.linalg.norm(mean))
+        np.testing.assert_allclose(prototypes, expected)
+        assert model.encode_texts([]).shape == (0, model.effective_components)
+    else:
+        assert model.effective_components <= len(stage.fit_classes) - 1
+        np.testing.assert_allclose(prototypes, model.encode_other(stage.attributes[class_ids]))
+
+    changed = copy.deepcopy(stage)
+    changed.X_eval[:] = 1e9
+    changed.attributes[changed.eval_classes] = 1e9
+    changed.desc_eval = [[[999999, 999999]] for _ in changed.y_eval]
+    refit = PCACCA(3, 3, 3, 0.01, side=side).fit_stage(changed, raw)
+    np.testing.assert_allclose(refit.Wx, model.Wx)
+    np.testing.assert_allclose(refit.Wy, model.Wy)
+    np.testing.assert_allclose(refit.image_pca.mean_, model.image_pca.mean_)
+    if side == "desc":
+        assert refit.tfidf.vocabulary_ == model.tfidf.vocabulary_
+        np.testing.assert_array_equal(refit.tfidf.idf_, model.tfidf.idf_)
+
+
+def test_pcacca_stage_checks_actual_fit_labels_before_fitting(raw_world, monkeypatch):
+    raw, _ = raw_world
+    stage = data.load_stage("val")
+    stage.y_train[0] = 2
+
+    def reject_fit(*args, **kwargs):
+        raise AssertionError("A transform was fitted before checking class IDs")
+
+    monkeypatch.setattr(_CenteredPCA, "fit_transform", reject_fit)
+    with pytest.raises(AssertionError, match="test classes used for fitting"):
+        PCACCA(2, 2, 2, 0.1).fit_stage(stage, raw)
+
+
+def test_pcacca_unequal_description_counts_match_explicit_pairs(raw_world):
+    raw, _ = raw_world
+    raw.features = np.random.default_rng(9).normal(size=raw.features.shape)
+    stage = data.load_stage("val")
+    stage.desc_train = [sentences[:count] for count, sentences in enumerate(stage.desc_train, 1)]
+    model = PCACCA(2, 2, 2, 0.1).fit_stage(stage, raw)
+    counts = [len(sentences) for sentences in stage.desc_train]
+    tokens = [sentence for sentences in stage.desc_train for sentence in sentences]
+    explicit = PCACCA(2, 2, 2, 0.1).fit(np.repeat(stage.X_train, counts, axis=0),
+                                       model.tfidf.transform(tokens))
+    np.testing.assert_allclose(model.encode_images(stage.X_train),
+                               explicit.encode_images(stage.X_train), atol=1e-10)
