@@ -357,3 +357,25 @@ def test_prediction_archive_rejects_misaligned_or_invalid_labels(tmp_path):
         save_predictions("x", "val", 0, ["a.jpg"], np.array([1]), np.array([2]), root=tmp_path)
     with pytest.raises(ValueError, match="integer array"):
         save_predictions("x", "val", 0, ["a.jpg"], np.array([1.5]), np.array([1]), root=tmp_path)
+
+
+def test_temporary_accuracy_is_macro_averaged():
+    from scripts.run_cca import _tmp_accuracy
+
+    assert _tmp_accuracy(np.array([3] * 9 + [19]), np.array([3] * 10), np.array([19, 3])) == 0.5
+    with pytest.raises(ValueError, match="No evaluation images"):
+        _tmp_accuracy(np.array([3]), np.array([3]), np.array([3, 19]))
+
+
+def test_cca_validation_script_rejects_test_stage_before_fitting(raw_world, monkeypatch):
+    from scripts.run_cca import run_once
+
+    raw, _ = raw_world
+    stage = data.load_stage("test")
+
+    def reject_fit(*args, **kwargs):
+        raise AssertionError("Test stage reached fitting")
+
+    monkeypatch.setattr(PCACCA, "fit_stage", reject_fit)
+    with pytest.raises(ValueError, match="validation stage"):
+        run_once(stage, raw, "desc", 2, 2, 2, 0.1)
