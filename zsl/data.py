@@ -13,12 +13,13 @@ Facts verified by scripts/check_alignment.py (2026-12-03):
   - Every image has exactly 10 descriptions, matched by class folder + file basename.
   - `att` is L2-normalized per class; `original_att` is the 0-100 annotator percentage.
 
-`load_raw` and `read_descriptions` are done. `load_stage` is A's Day 1 task.
+`load_stage` builds a fresh vocabulary for each experimental stage.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
 import numpy as np
 import scipy.io as sio
@@ -109,19 +110,57 @@ class Stage:
     y_eval: np.ndarray
     X_seen_heldout: np.ndarray      # held-out images of the fit classes (test_seen_loc, filtered)
     y_seen_heldout: np.ndarray
-    attributes: np.ndarray          # (200, 312) class attribute matrix (A picks att vs original_att/100)
+    attributes: np.ndarray          # (200, 312) annotator fractions: original_att / 100
     desc_train: list[list[list[int]]]  # per training image: up to 10 token-id lists (<= 30 tokens each)
     desc_eval: list[list[list[int]]]   # per eval image, same encoding (unknown words -> UNK id)
     vocab: Vocab                    # built from fit-class descriptions only
     files_train: list[str]          # image paths, for figures
     files_eval: list[str]
+    attributes_l2: Optional[np.ndarray] = None  # Original xlsa17 per-class L2-normalized attributes
 
 
 def load_stage(stage: str) -> Stage:
-    """Build the Stage for 'val' or 'test'. Owner: A (Thu Dec 3).
+    """Build a fresh 'val' or 'test' stage without fitting anything on eval classes.
 
-    Must call `assert_no_test_classes` on fit_classes when stage == 'val', and must build the
-    vocabulary, TF-IDF and any normalization statistics from fit-class images only.
+    Class IDs follow allclasses_names, not CUB's numeric folder order. Features, labels,
+    descriptions and filenames retain the same split-index order. Held-out seen images
+    are filtered to fit classes in both stages and never enter vocabulary construction.
     """
     assert stage in STAGES, stage
-    raise NotImplementedError("A: implement load_stage on Thu Dec 3")
+    raw = load_raw()
+    cls_id = {name: i for i, name in enumerate(raw.class_names)}
+    fit_names = raw.split_classes["train"]
+    if stage == "test":
+        fit_names = fit_names + raw.split_classes["val"]
+    fit_classes = np.asarray(sorted(cls_id[name] for name in fit_names), dtype=np.int64)
+    eval_names = raw.split_classes["val" if stage == "val" else "test"]
+    eval_classes = np.asarray(sorted(cls_id[name] for name in eval_names), dtype=np.int64)
+    fit_idx = raw.locs["train" if stage == "val" else "trainval"]
+    eval_idx = raw.locs["val" if stage == "val" else "test_unseen"]
+
+    assert_no_test_classes(raw, fit_classes)
+    assert_no_test_classes(raw, raw.labels[fit_idx])
+    assert not np.intersect1d(fit_classes, eval_classes).size, "fit and eval classes overlap"
+    assert np.array_equal(np.unique(raw.labels[fit_idx]), fit_classes), "fit split labels disagree"
+    assert np.array_equal(np.unique(raw.labels[eval_idx]), eval_classes), "eval split labels disagree"
+
+    seen_idx = raw.locs["test_seen"]
+    seen_idx = seen_idx[np.isin(raw.labels[seen_idx], fit_classes)]
+    fit_descs = read_descriptions(raw, fit_idx)
+    eval_descs = read_descriptions(raw, eval_idx)
+    vocab = Vocab.build([sentence for descs in fit_descs for sentence in descs])
+
+    return Stage(
+        name=stage, class_names=raw.class_names,
+        fit_classes=fit_classes, eval_classes=eval_classes,
+        X_train=raw.features[fit_idx], y_train=raw.labels[fit_idx],
+        X_eval=raw.features[eval_idx], y_eval=raw.labels[eval_idx],
+        X_seen_heldout=raw.features[seen_idx], y_seen_heldout=raw.labels[seen_idx],
+        attributes=raw.att_original / 100.0,
+        desc_train=[[vocab.encode(sentence) for sentence in descs] for descs in fit_descs],
+        desc_eval=[[vocab.encode(sentence) for sentence in descs] for descs in eval_descs],
+        vocab=vocab,
+        files_train=[raw.image_files[i] for i in fit_idx],
+        files_eval=[raw.image_files[i] for i in eval_idx],
+        attributes_l2=raw.att,
+    )
