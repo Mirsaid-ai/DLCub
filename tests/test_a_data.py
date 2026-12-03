@@ -10,6 +10,9 @@ from zsl import data
 from zsl.cca import PCACCA, _CenteredPCA
 from zsl.text import PAD, UNK, Vocab, fit_tfidf, tokenize
 
+needs_data = pytest.mark.skipif(not (data.RAW_DIR / "xlsa17").exists(),
+                                reason="run scripts/download_data.sh")
+
 
 def test_tokenize_uses_lowercase_words():
     assert tokenize("A RED-winged bird, with 2 spots!") == [
@@ -234,3 +237,79 @@ def test_pcacca_unequal_description_counts_match_explicit_pairs(raw_world):
                                        model.tfidf.transform(tokens))
     np.testing.assert_allclose(model.encode_images(stage.X_train),
                                explicit.encode_images(stage.X_train), atol=1e-10)
+
+
+@pytest.fixture(scope="module")
+def real_raw():
+    return data.load_raw()
+
+
+@pytest.fixture(scope="module", params=["val", "test"])
+def real_stage(request):
+    return data.load_stage(request.param)
+
+
+@needs_data
+def test_real_stage_shapes_and_classes(real_stage, real_raw):
+    stage, raw = real_stage, real_raw
+    n_train, n_eval, n_fit = (4702, 2355, 100) if stage.name == "val" else (7057, 2967, 150)
+    assert stage.X_train.shape == (n_train, 2048)
+    assert stage.X_eval.shape == (n_eval, 2048)
+    assert len(stage.fit_classes) == n_fit and len(stage.eval_classes) == 50
+    assert stage.fit_classes.dtype == stage.eval_classes.dtype == np.int64
+    np.testing.assert_array_equal(np.unique(stage.y_train), stage.fit_classes)
+    np.testing.assert_array_equal(np.unique(stage.y_eval), stage.eval_classes)
+    assert not np.intersect1d(stage.fit_classes, stage.eval_classes).size
+    data.assert_no_test_classes(raw, stage.fit_classes)
+    np.testing.assert_allclose(stage.attributes, raw.att_original / 100)
+    np.testing.assert_array_equal(stage.attributes_l2, raw.att)
+
+
+@needs_data
+def test_real_seen_heldout_contains_only_fit_classes(real_stage, real_raw):
+    stage, raw = real_stage, real_raw
+    seen_idx = raw.locs["test_seen"]
+    assert len(np.unique(raw.labels[seen_idx])) == 150
+    expected_idx = seen_idx[np.isin(raw.labels[seen_idx], stage.fit_classes)]
+    np.testing.assert_array_equal(stage.X_seen_heldout, raw.features[expected_idx])
+    np.testing.assert_array_equal(stage.y_seen_heldout, raw.labels[expected_idx])
+    assert np.isin(stage.y_seen_heldout, stage.fit_classes).all()
+    if stage.name == "val":
+        assert not np.isin(stage.y_seen_heldout, stage.eval_classes).any()
+        assert len(stage.y_seen_heldout) < 1764
+        assert len(np.unique(stage.y_seen_heldout)) == 100
+    else:
+        assert stage.X_seen_heldout.shape == (1764, 2048)
+        assert len(np.unique(stage.y_seen_heldout)) == 150
+
+
+@needs_data
+def test_real_vocabulary_and_every_description_are_fit_only_and_aligned(real_stage, real_raw):
+    stage, raw = real_stage, real_raw
+    fit_idx = raw.locs["train" if stage.name == "val" else "trainval"]
+    eval_idx = raw.locs["val" if stage.name == "val" else "test_unseen"]
+    fit_sentences = data.read_descriptions(raw, fit_idx)
+    rebuilt = Vocab.build([sentence for sentences in fit_sentences for sentence in sentences])
+    assert stage.vocab.itos == rebuilt.itos
+    for idx, X, y, descriptions, files, sentences in [
+        (fit_idx, stage.X_train, stage.y_train, stage.desc_train, stage.files_train, fit_sentences),
+        (eval_idx, stage.X_eval, stage.y_eval, stage.desc_eval, stage.files_eval,
+         data.read_descriptions(raw, eval_idx)),
+    ]:
+        assert len(idx) == len(X) == len(y) == len(descriptions) == len(files)
+        np.testing.assert_array_equal(X, raw.features[idx])
+        np.testing.assert_array_equal(y, raw.labels[idx])
+        assert files == [raw.image_files[i] for i in idx]
+        assert descriptions == [[rebuilt.encode(sentence) for sentence in group] for group in sentences]
+        for filename, class_id, group in zip(files, y, descriptions):
+            assert filename.split("/")[0] == raw.class_names[class_id]
+            assert len(group) == 10
+            assert all(len(tokens) <= 30 for tokens in group)
+            assert all(0 <= token < len(stage.vocab) for tokens in group for token in tokens)
+
+
+@needs_data
+def test_real_description_class_listing_ignores_non_directories(real_raw):
+    directories = {entry.name for entry in data.TEXT_DIR.iterdir() if entry.is_dir()}
+    assert len(directories) == 200
+    assert directories == set(real_raw.class_names)
