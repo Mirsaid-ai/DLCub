@@ -510,3 +510,39 @@ def test_validation_embedding_cache_preserves_metric_inputs(raw_world, tmp_path,
     stage.name = "test"
     with pytest.raises(ValueError, match="validation stage"):
         collect_embeddings(model, stage)
+
+
+def test_fit_scope_audit_observes_actual_inputs_of_all_five_objects(raw_world):
+    from scripts.audit_a_validation import audited_description_fit
+
+    raw, _ = raw_world
+    raw.features = np.random.default_rng(25).normal(size=raw.features.shape)
+    _, stage, _, observed = audited_description_fit(
+        {"n_img_pca": 2, "n_other_pca": 2, "n_components": 2, "reg": 0.1})
+    assert set(observed) == {"vocab", "tfidf", "image_pca", "text_pca", "cca"}
+    assert observed["image_pca"]["rows"] == 4
+    assert observed["cca"]["rows"] == 40
+    for entry in observed.values():
+        assert entry["class_ids"] == stage.fit_classes.tolist()
+        assert entry["actual_inputs_match_train_split"] is True
+
+
+def test_leave_one_image_out_matches_brute_force_with_unequal_description_counts():
+    from scripts.audit_a_validation import leave_one_image_out, normalize
+
+    rng = np.random.default_rng(26)
+    labels = np.array([2, 2, 2, 9, 9])
+    classes = np.array([9, 2])
+    owners = np.array([0, 0, 1, 2, 2, 2, 3, 4, 4])
+    texts = normalize(rng.normal(size=(len(owners), 4)))
+    images = normalize(rng.normal(size=(len(labels), 4)))
+    prototypes = normalize(np.stack([texts[labels[owners] == c].mean(0) for c in classes]))
+    arrays = dict(img_emb=images, img_y=labels, protos=prototypes, proto_y=classes,
+                  txt_emb=texts, txt_img_idx=owners)
+    expected = []
+    for i, image in enumerate(images):
+        candidates = normalize(np.stack([texts[(labels[owners] == c) & (owners != i)].mean(0)
+                                          for c in classes]))
+        expected.append(classes[(candidates @ image).argmax()])
+    np.testing.assert_array_equal(leave_one_image_out(arrays), expected)
+    np.testing.assert_array_equal(arrays["protos"], prototypes)

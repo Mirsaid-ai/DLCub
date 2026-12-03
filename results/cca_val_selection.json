@@ -1,15 +1,15 @@
 {
   "selection_split": "val",
-  "trials": 108,
+  "trials": 210,
   "selected": {
     "attr": {
-      "experiment": "pcacca_attr_i128_o128_k32_reg0p1",
+      "experiment": "pcacca_attr_i256_o128_k64_reg3",
       "config": {
         "side": "attr",
-        "n_img_pca": 128,
+        "n_img_pca": 256,
         "n_other_pca": 128,
-        "n_components": 32,
-        "reg": 0.1,
+        "n_components": 64,
+        "reg": 3.0,
         "selection_split": "val",
         "split_files": "xlsa17_split1",
         "attributes": "original_att / 100",
@@ -18,8 +18,8 @@
         "min_count": 2,
         "solver_seed": 0
       },
-      "val_acc": 0.5151286668677044,
-      "effective_components": 32
+      "val_acc": 0.5483011834635111,
+      "effective_components": 64
     },
     "desc": {
       "experiment": "pcacca_desc_i128_o128_k64_reg0p01",
@@ -59,7 +59,13 @@
   "reg_grid": [
     0.001,
     0.01,
-    0.1
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0,
+    30.0,
+    100.0
   ],
   "metrics_scope": "temporary_per_class_top1_only",
   "test_evaluated": false
