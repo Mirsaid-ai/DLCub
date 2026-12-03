@@ -379,3 +379,37 @@ def test_cca_validation_script_rejects_test_stage_before_fitting(raw_world, monk
     monkeypatch.setattr(PCACCA, "fit_stage", reject_fit)
     with pytest.raises(ValueError, match="validation stage"):
         run_once(stage, raw, "desc", 2, 2, 2, 0.1)
+
+
+def test_sweep_truncation_matches_a_separate_fit_and_rebuilds_prototypes(raw_world):
+    from scripts.run_cca import _with_components
+
+    raw, _ = raw_world
+    raw.features = np.random.default_rng(19).normal(size=raw.features.shape)
+    stage = data.load_stage("val")
+    full = PCACCA(3, 3, 3, 0.1).fit_stage(stage, raw)
+    view = _with_components(full, 2)
+    separate = PCACCA(3, 3, 2, 0.1).fit_stage(stage, raw)
+    assert full.effective_components == full.Wx.shape[1] == 3
+    np.testing.assert_allclose(view.encode_images(stage.X_eval), separate.encode_images(stage.X_eval))
+    np.testing.assert_allclose(view.class_prototypes(stage.eval_classes),
+                               separate.class_prototypes(stage.eval_classes))
+
+
+def test_small_validation_sweep_saves_all_trials_and_selects_from_json(raw_world, tmp_path):
+    import json
+    from scripts.run_cca import run_sweep
+    from zsl.results import load_results
+
+    raw, _ = raw_world
+    raw.features = np.random.default_rng(21).normal(size=raw.features.shape)
+    stage = data.load_stage("val")
+    selected = run_sweep(stage, raw, sides=("desc",), n_other_pca=2,
+                         components=(1, 2), regs=(0.01, 0.1), image_dims=(2, 3), root=tmp_path)
+    records = load_results(split="val", root=tmp_path)
+    assert selected["trials"] == len(records) == 8
+    assert selected["selected"]["desc"]["val_acc"] == max(row["metrics"]["acc"] for row in records)
+    assert selected["test_evaluated"] is False
+    assert json.loads((tmp_path / "cca_val_selection.json").read_text()) == selected
+    assert all(row["extra"]["metrics_scope"] == "temporary_per_class_top1_only" for row in records)
+    assert all(row["metrics"]["p50"] is None for row in records)

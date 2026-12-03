@@ -1,0 +1,70 @@
+{
+  "experiment": "pcacca_attr_i32_o128_k16_reg0p001",
+  "split": "val",
+  "seed": 0,
+  "metrics": {
+    "acc": 0.4118224354089866,
+    "p50": null,
+    "r1": null,
+    "r5": null,
+    "r10": null,
+    "chance_acc": 0.02
+  },
+  "config": {
+    "side": "attr",
+    "n_img_pca": 32,
+    "n_other_pca": 128,
+    "n_components": 16,
+    "reg": 0.001,
+    "selection_split": "val",
+    "split_files": "xlsa17_split1",
+    "attributes": "original_att / 100",
+    "text_pca": "centered",
+    "max_tokens": 30,
+    "min_count": 2,
+    "solver_seed": 0
+  },
+  "num_trainable": 0,
+  "best_epoch": null,
+  "history": [],
+  "extra": {
+    "metrics_scope": "temporary_per_class_top1_only",
+    "pending_metrics": [
+      "p50"
+    ],
+    "not_applicable_metrics": [
+      "r1",
+      "r5",
+      "r10"
+    ],
+    "effective_img_pca": 32,
+    "effective_other_pca": 99,
+    "effective_components": 16,
+    "attribute_rank_bound": 99,
+    "canonical_correlations": [
+      0.9302588976066328,
+      0.8825822452433116,
+      0.8764428499803018,
+      0.8238606637652103,
+      0.8175839886387791,
+      0.78972134361742,
+      0.7721701100683971,
+      0.7605617105037532,
+      0.7573037157548979,
+      0.6835538175486198,
+      0.6478031954760672,
+      0.6328940614801134,
+      0.5990454346993422,
+      0.5928195899379523,
+      0.5557148324949929,
+      0.548620050725726
+    ],
+    "fit_images": 4702,
+    "eval_images": 2355,
+    "fit_classes": 100,
+    "eval_classes": 50,
+    "fit_seconds": 0.9274901000007958,
+    "predictions_file": "seed0_predictions.npz"
+  },
+  "saved_at": "2026-12-03 13:57:06"
+}

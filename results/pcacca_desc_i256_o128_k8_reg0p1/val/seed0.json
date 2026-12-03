@@ -1,0 +1,61 @@
+{
+  "experiment": "pcacca_desc_i256_o128_k8_reg0p1",
+  "split": "val",
+  "seed": 0,
+  "metrics": {
+    "acc": 0.43378187575756066,
+    "p50": null,
+    "r1": null,
+    "r5": null,
+    "r10": null,
+    "chance_acc": 0.02
+  },
+  "config": {
+    "side": "desc",
+    "n_img_pca": 256,
+    "n_other_pca": 128,
+    "n_components": 8,
+    "reg": 0.1,
+    "selection_split": "val",
+    "split_files": "xlsa17_split1",
+    "attributes": "original_att / 100",
+    "text_pca": "centered",
+    "max_tokens": 30,
+    "min_count": 2,
+    "solver_seed": 0
+  },
+  "num_trainable": 0,
+  "best_epoch": null,
+  "history": [],
+  "extra": {
+    "metrics_scope": "temporary_per_class_top1_only",
+    "pending_metrics": [
+      "p50",
+      "r1",
+      "r5",
+      "r10"
+    ],
+    "not_applicable_metrics": [],
+    "effective_img_pca": 256,
+    "effective_other_pca": 128,
+    "effective_components": 8,
+    "attribute_rank_bound": null,
+    "canonical_correlations": [
+      0.2709259963825916,
+      0.25217058160866157,
+      0.22743224661605532,
+      0.19355762086317244,
+      0.16665740397697137,
+      0.15383903116484632,
+      0.12988787516035144,
+      0.12074391980992151
+    ],
+    "fit_images": 4702,
+    "eval_images": 2355,
+    "fit_classes": 100,
+    "eval_classes": 50,
+    "fit_seconds": 6.220308699999805,
+    "predictions_file": "seed0_predictions.npz"
+  },
+  "saved_at": "2026-12-03 13:57:04"
+}

@@ -7,6 +7,9 @@ This script never loads the test stage or selects settings on test classes.
 from __future__ import annotations
 
 import argparse
+import copy
+import csv
+import json
 from pathlib import Path
 import sys
 import time
@@ -17,8 +20,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from zsl.cca import PCACCA  # noqa: E402
 from zsl.data import Raw, Stage, load_raw, load_stage  # noqa: E402
 from zsl.predictions import predict_classes, save_predictions  # noqa: E402
-from zsl.results import RESULTS_DIR, save_result  # noqa: E402
+from zsl.results import RESULTS_DIR, load_results, save_result  # noqa: E402
 from zsl.text import MAX_TOKENS, MIN_COUNT  # noqa: E402
+
+IMAGE_GRID = (32, 64, 128, 256)
+CANONICAL_GRID = (8, 16, 32, 64, 99, 128)
+REG_GRID = (0.001, 0.01, 0.1)
 
 
 def _tmp_accuracy(y_true: np.ndarray, y_pred: np.ndarray, class_ids: np.ndarray) -> float:
@@ -100,6 +107,115 @@ def run_once(stage: Stage, raw: Raw, side: str, n_img_pca: int, n_other_pca: int
     return save_validation(model, stage, root, time.perf_counter() - started)
 
 
+def _with_components(model: PCACCA, n_components: int) -> PCACCA:
+    """Reuse the first k CCA directions, renormalizing individual embeddings at inference.
+
+    PCA and the full CCA SVD do not depend on the requested canonical truncation.
+    Keeping a shallow model copy also recomputes text prototypes from the newly
+    normalized sentence embeddings, rather than incorrectly slicing old prototypes.
+    """
+    if not 1 <= n_components <= model.effective_components:
+        raise ValueError("Requested truncation exceeds the fitted canonical directions")
+    result = copy.copy(model)
+    result.n_components = result.effective_components = n_components
+    result.Wx, result.Wy = model.Wx[:, :n_components], model.Wy[:, :n_components]
+    return result
+
+
+def _selection_key(record: dict) -> tuple:
+    config = record["config"]
+    return (-record["metrics"]["acc"], config["n_img_pca"], config["n_components"], config["reg"])
+
+
+def summarize(experiments: list[str], root: Path) -> dict:
+    """Generate tables and selected settings exclusively from the saved run JSON files."""
+    wanted = set(experiments)
+    records = [row for row in load_results(split="val", root=root) if row["experiment"] in wanted]
+    if len(records) != len(wanted):
+        raise ValueError("Saved results are missing or duplicated")
+    records.sort(key=lambda row: (row["config"]["side"], row["config"]["n_img_pca"],
+                                  row["config"]["n_components"], row["config"]["reg"]))
+    fields = ["experiment", "side", "image_pca", "other_pca", "canonical_requested",
+              "canonical_effective", "reg", "acc", "chance_acc", "attribute_rank_bound"]
+    with (root / "cca_val_sweep.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        for row in records:
+            cfg, extra = row["config"], row["extra"]
+            writer.writerow({
+                "experiment": row["experiment"], "side": cfg["side"],
+                "image_pca": cfg["n_img_pca"], "other_pca": extra["effective_other_pca"],
+                "canonical_requested": cfg["n_components"],
+                "canonical_effective": extra["effective_components"], "reg": cfg["reg"],
+                "acc": row["metrics"]["acc"], "chance_acc": row["metrics"]["chance_acc"],
+                "attribute_rank_bound": extra["attribute_rank_bound"],
+            })
+    selected = {}
+    sides = sorted({row["config"]["side"] for row in records})
+    for side in sides:
+        best = min((row for row in records if row["config"]["side"] == side), key=_selection_key)
+        selected[side] = {"experiment": best["experiment"], "config": best["config"],
+                          "val_acc": best["metrics"]["acc"],
+                          "effective_components": best["extra"]["effective_components"]}
+    selection = {
+        "selection_split": "val", "trials": len(records), "selected": selected,
+        "criterion": "Maximum per-class top-1; ties prefer smaller image PCA, k, then reg",
+        "image_grid": sorted({row["config"]["n_img_pca"] for row in records}),
+        "canonical_grid": sorted({row["config"]["n_components"] for row in records}),
+        "reg_grid": sorted({row["config"]["reg"] for row in records}),
+        "metrics_scope": "temporary_per_class_top1_only", "test_evaluated": False,
+    }
+    (root / "cca_val_selection.json").write_text(json.dumps(selection, indent=2), encoding="utf-8")
+    lines = ["# PCA+CCA validation sweep", "",
+             "Generated from per-run JSON files. Accuracy is mean per-class top-1.", "",
+             "| Image PCA | Description accuracy | Attribute accuracy |",
+             "| --- | --- | --- |"]
+    for dimension in selection["image_grid"]:
+        scores = []
+        for side in ("desc", "attr"):
+            candidates = [row for row in records
+                          if row["config"]["side"] == side and row["config"]["n_img_pca"] == dimension]
+            scores.append(f"{100 * min(candidates, key=_selection_key)['metrics']['acc']:.2f}%"
+                          if candidates else "Not run")
+        lines.append(f"| {dimension} | {' | '.join(scores)} |")
+    lines.extend(["", "Each cell selects canonical dimension and regularization on validation classes.", ""])
+    for side, best in selected.items():
+        cfg = best["config"]
+        lines.append(f"- {side}: image PCA {cfg['n_img_pca']}, other PCA requested {cfg['n_other_pca']}, "
+                     f"canonical {best['effective_components']}, reg {cfg['reg']}, "
+                     f"validation accuracy {100 * best['val_acc']:.2f}%.")
+    lines.extend(["", "Chance accuracy: 2%. Attribute rank bound: 99 on val, 149 after test-stage refitting.",
+                  "No test metrics have been produced. Retrieval metrics await owner C.", ""])
+    (root / "cca_val_sweep.md").write_text("\n".join(lines), encoding="utf-8")
+    print(json.dumps(selection, indent=2), flush=True)
+    return selection
+
+
+def run_sweep(stage: Stage, raw: Raw, sides: tuple[str, ...] = ("desc", "attr"),
+              n_other_pca: int = 128, components: tuple[int, ...] = CANONICAL_GRID,
+              regs: tuple[float, ...] = REG_GRID, image_dims: tuple[int, ...] = IMAGE_GRID,
+              root: Path = RESULTS_DIR) -> dict:
+    """Select PCA dimension, ridge strength and canonical truncation on validation only."""
+    if stage.name != "val":
+        raise ValueError("Hyperparameter selection requires the validation stage")
+    if not components or min(components) < 1 or not regs or not image_dims:
+        raise ValueError("Sweep grids must be nonempty with positive canonical dimensions")
+    experiments = []
+    for side in sides:
+        for dimension in image_dims:
+            for reg in regs:
+                started = time.perf_counter()
+                model = PCACCA(dimension, n_other_pca, max(components), reg, side=side).fit_stage(stage, raw)
+                seconds = time.perf_counter() - started
+                candidates = [k for k in sorted(set(components)) if k <= model.effective_components]
+                if not candidates:
+                    raise ValueError("No canonical grid value fits the effective dimensions")
+                for k in candidates:
+                    path = save_validation(_with_components(model, k), stage, root, seconds)
+                    experiments.append(path.parent.parent.name)
+    return summarize(experiments, Path(root))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--side", choices=("desc", "attr", "both"), default="both")
@@ -108,9 +224,17 @@ def main() -> None:
     parser.add_argument("--components", type=int, default=32)
     parser.add_argument("--reg", type=float, default=0.01)
     parser.add_argument("--output-root", type=Path, default=RESULTS_DIR)
+    parser.add_argument("--sweep", action="store_true", help="Scan image PCA 32/64/128/256 on val")
+    parser.add_argument("--canonical-grid", type=int, nargs="+", default=list(CANONICAL_GRID))
+    parser.add_argument("--reg-grid", type=float, nargs="+", default=list(REG_GRID))
     args = parser.parse_args()
     stage, raw = load_stage("val"), load_raw()
-    for side in ("desc", "attr") if args.side == "both" else (args.side,):
+    sides = ("desc", "attr") if args.side == "both" else (args.side,)
+    if args.sweep:
+        run_sweep(stage, raw, sides=sides, n_other_pca=args.other_pca,
+                  components=tuple(args.canonical_grid), regs=tuple(args.reg_grid), root=args.output_root)
+        return
+    for side in sides:
         run_once(stage, raw, side, args.image_pca, args.other_pca,
                  args.components, args.reg, root=args.output_root)
 

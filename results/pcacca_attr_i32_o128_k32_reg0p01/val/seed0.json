@@ -79,8 +79,8 @@
     "eval_images": 2355,
     "fit_classes": 100,
     "eval_classes": 50,
-    "fit_seconds": 0.810342099999616,
+    "fit_seconds": 0.9140921999987768,
     "predictions_file": "seed0_predictions.npz"
   },
-  "saved_at": "2026-12-03 13:53:30"
+  "saved_at": "2026-12-03 13:57:07"
 }
