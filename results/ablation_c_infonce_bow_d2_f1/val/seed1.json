@@ -1,0 +1,150 @@
+{
+  "experiment": "ablation_c_infonce_bow_d2_f1",
+  "split": "val",
+  "seed": 1,
+  "metrics": {
+    "acc": 0.47186101887630566,
+    "p50": null,
+    "r1": null,
+    "r5": null,
+    "r10": null,
+    "chance_acc": 0.02
+  },
+  "config": {
+    "method": "infonce",
+    "text": "bow",
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "batch_size": 256,
+    "max_epochs": 100,
+    "patience": 5,
+    "epochs": null,
+    "img_hidden": 512,
+    "img_input": "l2",
+    "tau_init": 0.07,
+    "learn_tau": true,
+    "emb_dim": 128,
+    "lstm_hidden": 512,
+    "desc_per_image": 2,
+    "image_fraction": 1.0
+  },
+  "num_trainable": 1461249,
+  "best_epoch": 8,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 5.089003796782305,
+      "tau": 0.07000912725925446,
+      "score": 0.2376582451776347,
+      "seconds": 0.42
+    },
+    {
+      "epoch": 2,
+      "loss": 4.441195306145146,
+      "tau": 0.06949262320995331,
+      "score": 0.3821470965179763,
+      "seconds": 0.42
+    },
+    {
+      "epoch": 3,
+      "loss": 4.1077239767940235,
+      "tau": 0.06880997121334076,
+      "score": 0.42888536210141587,
+      "seconds": 0.41
+    },
+    {
+      "epoch": 4,
+      "loss": 3.8440253180881503,
+      "tau": 0.06764249503612518,
+      "score": 0.4208520948486319,
+      "seconds": 0.36
+    },
+    {
+      "epoch": 5,
+      "loss": 3.5909855592915068,
+      "tau": 0.06611943244934082,
+      "score": 0.4298088093330501,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 6,
+      "loss": 3.3014732871548462,
+      "tau": 0.06420514732599258,
+      "score": 0.45077343216622706,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 7,
+      "loss": 3.064162680971932,
+      "tau": 0.06219518557190895,
+      "score": 0.45463575531525746,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 8,
+      "loss": 2.835134183736823,
+      "tau": 0.06031820923089981,
+      "score": 0.47186101887630566,
+      "seconds": 0.38
+    },
+    {
+      "epoch": 9,
+      "loss": 2.52131066597152,
+      "tau": 0.05838531628251076,
+      "score": 0.4537432146569802,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 10,
+      "loss": 2.3632810794764607,
+      "tau": 0.05662452429533005,
+      "score": 0.4510246105167867,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 11,
+      "loss": 2.1253300890522984,
+      "tau": 0.05494324862957001,
+      "score": 0.4228767876428169,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 12,
+      "loss": 1.9417686548095112,
+      "tau": 0.05336793512105942,
+      "score": 0.43251033412577233,
+      "seconds": 0.38
+    },
+    {
+      "epoch": 13,
+      "loss": 1.7431984392950657,
+      "tau": 0.051863349974155426,
+      "score": 0.4317547650894115,
+      "seconds": 0.39
+    }
+  ],
+  "extra": {
+    "ablation": "c",
+    "selection_split": "val",
+    "test_evaluated": false,
+    "best_score": 0.47186101887630566,
+    "best_epoch_at_cap": false,
+    "fit_images": 4702,
+    "fit_classes": 100,
+    "eval_images": 2355,
+    "predictions_file": "seed1_predictions.npz",
+    "metrics_scope": "temporary_per_class_top1_only",
+    "pending_metrics": [
+      "p50",
+      "r1",
+      "r5",
+      "r10"
+    ],
+    "embeddings_file": "data/cache/validation_embeddings/ablation_c_infonce_bow_d2_f1/val/seed1.npz",
+    "checkpoint_file": "checkpoints/ablation_c_infonce_bow_d2_f1/val/seed1.pt",
+    "fit_seconds": 5.024090399998386,
+    "wall_seconds": 6.4113118999994185,
+    "device": "cuda"
+  },
+  "saved_at": "2026-12-03 14:30:17"
+}

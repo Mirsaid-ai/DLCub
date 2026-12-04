@@ -1,0 +1,74 @@
+% Owner A draft: data, linear alignment, inference, and ablation protocol.
+\paragraph{Data and stages.}
+We use CUB-200-2011 and its ten visual descriptions per image
+\citep{wah2011cub,reed2016descriptions}, with the xlsa17 proposed split and
+frozen 2048-dimensional ResNet-101 features \citep{xian2018evaluation}.
+The validation stage fits on 4,702 images from 100 classes and evaluates
+2,355 images from 50 disjoint validation classes. The final protocol calls
+for fresh fitting on 7,057 images from 150 training-plus-validation classes
+and a single evaluation on 2,967 images from 50 test classes; that final
+evaluation has not been performed for these development results.
+The 1,764 held-out seen-class images never enter fitting. During validation,
+that pool is filtered to the 100 fit classes.
+Labels are mapped through the release's class-name list rather than assumed
+to follow the numerical order of CUB folder names.
+
+\paragraph{Text and attributes.}
+Descriptions are lowercased and tokenized into alphabetic words.
+The fit-class vocabulary retains words appearing at least twice; other words
+map to an unknown token. Descriptions are truncated to 30 tokens.
+TF-IDF directly consumes these token-ID sequences, with minimum document
+frequency two. The neural models consume the same sequences.
+Class attributes are the original annotator percentages divided by 100.
+The separately provided class-normalized attribute matrix is used only in
+a labelled sensitivity control.
+
+\paragraph{PCA and regularized CCA.}
+We fit centered PCA separately on image features and on sparse TF-IDF
+description vectors, or on paired class-attribute vectors.
+For descriptions, every training image is paired with its ten sentences.
+With equal sentence counts, fitting image PCA once per image and repeating
+its scores gives the same directions as repeating its feature rows.
+Let $X$ and $Y$ be the centered PCA scores of the resulting $N$ paired
+observations, and define
+\[
+ C_{xx}=\frac{X^\top X}{N-1}+\lambda I,\qquad
+ C_{yy}=\frac{Y^\top Y}{N-1}+\lambda I,\qquad
+ C_{xy}=\frac{X^\top Y}{N-1}.
+\]
+From $C_{xx}^{-1/2}C_{xy}C_{yy}^{-1/2}=U\Sigma V^\top$,
+we retain $k$ directions and use
+$W_x=C_{xx}^{-1/2}U_{:k}$ and $W_y=C_{yy}^{-1/2}V_{:k}$.
+We L2-normalize projected embeddings before cosine comparisons.
+PCA dimensions, $k$, and $\lambda$ are selected using validation accuracy
+only. Attribute PCA has rank at most one less than the number of fit
+classes, giving bounds 99 and 149 in the two stages. We report the
+effective dimensions rather than padding these linear embeddings to the
+neural models' 256-dimensional width.
+
+\paragraph{Inference and model selection.}
+A description class prototype is the normalized mean of its individually
+normalized sentence embeddings. An attribute prototype is its normalized
+projected attribute vector. Images are assigned to the most similar
+candidate prototype. Selection accuracy averages top-1 accuracy within
+each validation class and then averages equally over classes.
+Class-labelled evaluation descriptions are permitted side information
+for prototype construction; they do not fit any model or transform.
+A separate leave-one-image-out diagnostic removes the query's own
+descriptions from its class prototype without refitting.
+
+\paragraph{Ablation (c).}
+We reuse the shared InfoNCE training implementation with LSTM or
+bag-of-words text encoders, AdamW, learning rate $10^{-3}$, batch size 256,
+patience five, and a 100-epoch cap. Each epoch samples one description per
+retained image. The first axis varies available training descriptions
+over 1, 2, 5, and 10 at full image count; the second varies stratified image
+fractions over 25\%, 50\%, and 100\% at ten descriptions.
+With seeds 0, 1, and 2 and reuse of the shared full-data point, this requires
+36 runs. The stage vocabulary and full validation-description pool remain
+fixed, so the ablation measures changed training exposure rather than
+removal of all preprocessing access to training text.
+We restore the epoch with highest validation accuracy and save its model
+state, predictions, and normalized embeddings, including the row mapping
+from each sentence to its source image. Retrieval metrics can therefore
+be computed by the shared evaluator without retraining.

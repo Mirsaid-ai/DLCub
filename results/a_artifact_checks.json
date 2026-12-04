@@ -1,0 +1,33 @@
+{
+  "stage": "val",
+  "predictions_verified": 248,
+  "neural_caches_verified": 36,
+  "checkpoint_restore_checks": [
+    {
+      "experiment": "ablation_c_infonce_lstm_d10_f1",
+      "seed": 0,
+      "best_epoch": 8,
+      "restored_embeddings_match": true,
+      "device": "cuda",
+      "max_image_error": 0.0,
+      "max_text_error": 0.0
+    },
+    {
+      "experiment": "ablation_c_infonce_bow_d10_f1",
+      "seed": 0,
+      "best_epoch": 17,
+      "restored_embeddings_match": true,
+      "device": "cuda",
+      "max_image_error": 0.0,
+      "max_text_error": 0.0
+    }
+  ],
+  "test_evaluated": false,
+  "environment": {
+    "python": "3.10.5",
+    "numpy": "2.1.1",
+    "torch": "2.7.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 3070 Ti"
+  }
+}

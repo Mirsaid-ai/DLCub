@@ -1,0 +1,178 @@
+{
+  "experiment": "ablation_c_infonce_bow_d5_f1",
+  "split": "val",
+  "seed": 2,
+  "metrics": {
+    "acc": 0.5256362539044899,
+    "p50": null,
+    "r1": null,
+    "r5": null,
+    "r10": null,
+    "chance_acc": 0.02
+  },
+  "config": {
+    "method": "infonce",
+    "text": "bow",
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "batch_size": 256,
+    "max_epochs": 100,
+    "patience": 5,
+    "epochs": null,
+    "img_hidden": 512,
+    "img_input": "l2",
+    "tau_init": 0.07,
+    "learn_tau": true,
+    "emb_dim": 128,
+    "lstm_hidden": 512,
+    "desc_per_image": 5,
+    "image_fraction": 1.0
+  },
+  "num_trainable": 1461249,
+  "best_epoch": 12,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 5.037872328346509,
+      "tau": 0.07000932842493057,
+      "score": 0.2711315775060205,
+      "seconds": 0.39
+    },
+    {
+      "epoch": 2,
+      "loss": 4.471718933976797,
+      "tau": 0.06975917518138885,
+      "score": 0.38957739553527937,
+      "seconds": 0.38
+    },
+    {
+      "epoch": 3,
+      "loss": 4.269887177703838,
+      "tau": 0.06945397704839706,
+      "score": 0.4481927441062989,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 4,
+      "loss": 4.107315139332409,
+      "tau": 0.06903326511383057,
+      "score": 0.4718068685256425,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 5,
+      "loss": 4.001582406927098,
+      "tau": 0.06848113238811493,
+      "score": 0.4828480073406696,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 6,
+      "loss": 3.9339723939948366,
+      "tau": 0.06787872314453125,
+      "score": 0.47910532768031155,
+      "seconds": 0.38
+    },
+    {
+      "epoch": 7,
+      "loss": 3.767478303369792,
+      "tau": 0.06677846610546112,
+      "score": 0.4822739198732816,
+      "seconds": 0.38
+    },
+    {
+      "epoch": 8,
+      "loss": 3.733707674915666,
+      "tau": 0.06577491015195847,
+      "score": 0.47913768810328,
+      "seconds": 0.38
+    },
+    {
+      "epoch": 9,
+      "loss": 3.666995354177393,
+      "tau": 0.06472350656986237,
+      "score": 0.49482900476449015,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 10,
+      "loss": 3.572879591276168,
+      "tau": 0.06350353360176086,
+      "score": 0.5008585889418276,
+      "seconds": 0.38
+    },
+    {
+      "epoch": 11,
+      "loss": 3.463621228160071,
+      "tau": 0.06211623549461365,
+      "score": 0.4905660566550298,
+      "seconds": 0.38
+    },
+    {
+      "epoch": 12,
+      "loss": 3.455776990093814,
+      "tau": 0.061027899384498596,
+      "score": 0.5256362539044899,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 13,
+      "loss": 3.3680114383040363,
+      "tau": 0.05987074598670006,
+      "score": 0.5254400594400827,
+      "seconds": 0.38
+    },
+    {
+      "epoch": 14,
+      "loss": 3.2705539898484983,
+      "tau": 0.05864659324288368,
+      "score": 0.4926632554569714,
+      "seconds": 0.36
+    },
+    {
+      "epoch": 15,
+      "loss": 3.247932534276653,
+      "tau": 0.05760209634900093,
+      "score": 0.44720189901330043,
+      "seconds": 0.37
+    },
+    {
+      "epoch": 16,
+      "loss": 3.2249982416857965,
+      "tau": 0.0567779578268528,
+      "score": 0.4983056187534446,
+      "seconds": 0.36
+    },
+    {
+      "epoch": 17,
+      "loss": 3.168778844409068,
+      "tau": 0.05589522793889046,
+      "score": 0.4818215839186555,
+      "seconds": 0.37
+    }
+  ],
+  "extra": {
+    "ablation": "c",
+    "selection_split": "val",
+    "test_evaluated": false,
+    "best_score": 0.5256362539044899,
+    "best_epoch_at_cap": false,
+    "fit_images": 4702,
+    "fit_classes": 100,
+    "eval_images": 2355,
+    "predictions_file": "seed2_predictions.npz",
+    "metrics_scope": "temporary_per_class_top1_only",
+    "pending_metrics": [
+      "p50",
+      "r1",
+      "r5",
+      "r10"
+    ],
+    "embeddings_file": "data/cache/validation_embeddings/ablation_c_infonce_bow_d5_f1/val/seed2.npz",
+    "checkpoint_file": "checkpoints/ablation_c_infonce_bow_d5_f1/val/seed2.pt",
+    "fit_seconds": 6.384822399999393,
+    "wall_seconds": 7.770991000001231,
+    "device": "cuda"
+  },
+  "saved_at": "2026-12-03 14:30:45"
+}
