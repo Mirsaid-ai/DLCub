@@ -1,0 +1,22 @@
+{
+  "acc": 0.5111221021687519,
+  "p50": 0.4204,
+  "r1": 0.010063694267515924,
+  "r5": 0.04144373673036093,
+  "r10": 0.07061571125265392,
+  "chance_acc": 0.02,
+  "chance_p50": 0.02,
+  "chance_r1": 0.0004246284501061571,
+  "chance_r5": 0.0021231422505307855,
+  "chance_r10": 0.004246284501061571,
+  "n_images": 2355,
+  "n_classes": 50,
+  "smallest_class": 32,
+  "p50_ceiling": 0.64,
+  "mean_p50_ceiling": 0.9364,
+  "source": "scripts/compute_retrieval.py",
+  "n_descriptions": 23550,
+  "experiment": "ablation_c_infonce_lstm_d2_f1",
+  "split": "val",
+  "seed": 1
+}
