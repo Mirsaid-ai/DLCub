@@ -1,0 +1,184 @@
+{
+  "experiment": "b_ablation_a_multipos_lstm",
+  "split": "val",
+  "seed": 1,
+  "metrics": {
+    "acc": 0.5262389277106369,
+    "p50": null,
+    "r1": null,
+    "r5": null,
+    "r10": null
+  },
+  "config": {
+    "method": "multipos",
+    "text": "lstm",
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "batch_size": 256,
+    "max_epochs": 100,
+    "patience": 5,
+    "epochs": null,
+    "img_hidden": 512,
+    "img_input": "l2",
+    "tau_init": 0.07,
+    "learn_tau": true,
+    "emb_dim": 128,
+    "lstm_hidden": 512,
+    "desc_per_image": 10,
+    "image_fraction": 1.0
+  },
+  "num_trainable": 2874369,
+  "best_epoch": 13,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 5.254213055160795,
+      "tau": 0.06996294111013412,
+      "score": 0.2259546145017925,
+      "seconds": 9.63
+    },
+    {
+      "epoch": 2,
+      "loss": 4.750042045435871,
+      "tau": 0.06996047496795654,
+      "score": 0.3363559168087831,
+      "seconds": 9.33
+    },
+    {
+      "epoch": 3,
+      "loss": 4.594894260307516,
+      "tau": 0.07001590728759766,
+      "score": 0.39916136789645323,
+      "seconds": 6.5
+    },
+    {
+      "epoch": 4,
+      "loss": 4.461049444368169,
+      "tau": 0.0700390636920929,
+      "score": 0.40289790879926185,
+      "seconds": 9.13
+    },
+    {
+      "epoch": 5,
+      "loss": 4.385261392045761,
+      "tau": 0.07004604488611221,
+      "score": 0.4318220687884352,
+      "seconds": 8.17
+    },
+    {
+      "epoch": 6,
+      "loss": 4.325410631148169,
+      "tau": 0.0700356736779213,
+      "score": 0.4504433086126459,
+      "seconds": 7.95
+    },
+    {
+      "epoch": 7,
+      "loss": 4.274624065559806,
+      "tau": 0.07003255188465118,
+      "score": 0.4383473203100556,
+      "seconds": 8.1
+    },
+    {
+      "epoch": 8,
+      "loss": 4.262925439264256,
+      "tau": 0.07005567848682404,
+      "score": 0.48945250825632125,
+      "seconds": 8.18
+    },
+    {
+      "epoch": 9,
+      "loss": 4.1762536397542105,
+      "tau": 0.06999234110116959,
+      "score": 0.4886937526263938,
+      "seconds": 8.06
+    },
+    {
+      "epoch": 10,
+      "loss": 4.159097921893932,
+      "tau": 0.06998059153556824,
+      "score": 0.47374223390523335,
+      "seconds": 8.0
+    },
+    {
+      "epoch": 11,
+      "loss": 4.107785785923304,
+      "tau": 0.06991691887378693,
+      "score": 0.525138306653955,
+      "seconds": 10.03
+    },
+    {
+      "epoch": 12,
+      "loss": 4.081777227224061,
+      "tau": 0.0698748454451561,
+      "score": 0.47016371391968514,
+      "seconds": 8.84
+    },
+    {
+      "epoch": 13,
+      "loss": 4.0628541218681775,
+      "tau": 0.0697837695479393,
+      "score": 0.5262389277106369,
+      "seconds": 10.42
+    },
+    {
+      "epoch": 14,
+      "loss": 4.016135291108067,
+      "tau": 0.06968855112791061,
+      "score": 0.5062122380625782,
+      "seconds": 8.86
+    },
+    {
+      "epoch": 15,
+      "loss": 4.008462912779775,
+      "tau": 0.06960604339838028,
+      "score": 0.4767995545354936,
+      "seconds": 7.98
+    },
+    {
+      "epoch": 16,
+      "loss": 3.964181069767967,
+      "tau": 0.06951333582401276,
+      "score": 0.4991831057502046,
+      "seconds": 7.77
+    },
+    {
+      "epoch": 17,
+      "loss": 3.9658160922579033,
+      "tau": 0.06946919858455658,
+      "score": 0.48502740299357705,
+      "seconds": 8.86
+    },
+    {
+      "epoch": 18,
+      "loss": 3.9365841018955843,
+      "tau": 0.06935148686170578,
+      "score": 0.49170581153856735,
+      "seconds": 8.51
+    }
+  ],
+  "extra": {
+    "role": "B",
+    "step": "ablation-a",
+    "metrics_scope": "temporary_per_class_top1_only",
+    "test_evaluated": false,
+    "seen_acc": 0.5403973420370479,
+    "seen_images": 1173,
+    "seen_classes": 100,
+    "chance_acc": 0.02,
+    "chance_seen_acc": 0.01,
+    "pending_metrics": [
+      "p50",
+      "r1",
+      "r5",
+      "r10"
+    ],
+    "embeddings_file": "data/cache/validation_embeddings/b_ablation_a_multipos_lstm/val/seed1.npz",
+    "checkpoint_file": "checkpoints/b_ablation_a_multipos_lstm/val/seed1.pt",
+    "predictions_file": "seed1_predictions.npz",
+    "fit_seconds": 173.5,
+    "device": "cpu",
+    "threads": 5
+  },
+  "saved_at": "2026-12-04 23:32:47"
+}

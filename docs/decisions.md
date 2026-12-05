@@ -99,3 +99,27 @@ Each entry records the decision, its reason, and the owners affected. Developmen
 **Reason:** A supplies correct held-out seen-class data, predictions and caches while avoiding conflicting edits to B/C modules.
 
 **Affects:** B and C for their modules; all owners for final integration. MSE uses raw-feature whitened PCA, whereas learned contrastive image heads default to L2 inputs; this existing preprocessing difference must be stated in the report.
+
+## Final test runs for B's models
+**Decision:** The final test runs cover five description models, each listed in results/b_selected.json with its config and test_epochs:
+
+| Key | Role | Test epochs |
+| --- | --- | ---: |
+| infonce_lstm | main model | 20 |
+| infonce_bow | main model | 14 |
+| mse_lstm | main model | 24 |
+| infonce_lstm_linear | ablation (d) | 21 |
+| infonce_bow_linear | ablation (d) | 19 |
+
+Each run refits on the 150 trainval classes with `TrainConfig(**{**entry["config"], "epochs": entry["test_epochs"]})` for seeds 0, 1, 2. It never evaluates during training and evaluates the test classes once at the end. test_epochs is the median validation best epoch over seeds 0–2. `python scripts/b_runs.py record` regenerates the file from saved validation runs.
+
+**Reason:** The team agreed on Dec 4 to run the linear-head InfoNCE models on test as well as on validation. On validation, replacing the MLP image head with a linear one improved unseen-class accuracy by 2.77 points (LSTM, 59.19 ± 0.42) and 2.87 points (BoW, 55.03 ± 0.33). The MLP-head models stay the main InfoNCE models, as in the specification. The linear-head models are the ablation (d) control. Everything was selected on validation classes only; see results/b_ablation_summary.md.
+
+**Affects:** C's final-run script, which should iterate over every key in b_selected.json; the report's results and ablation tables.
+
+## Reproducing neural runs
+**Decision:** Run every final neural experiment on CPU on one machine with a fixed `torch.set_num_threads` value, and record it in `extra.threads`.
+
+**Reason:** With the same seed, results differ between CPU and MPS and between CPU thread counts. On this hardware CPU is also faster than MPS. b_selected.json stores val_threads for each model.
+
+**Affects:** C's final runs and the README reproduction instructions.

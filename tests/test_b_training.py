@@ -191,3 +191,28 @@ def test_same_seed_same_result():
     a = fit(cfg, stage, 1, eval_fn=toy_accuracy(stage), verbose=False, dev=CPU).history
     b = fit(cfg, stage, 1, eval_fn=toy_accuracy(stage), verbose=False, dev=CPU).history
     assert [h["loss"] for h in a] == [h["loss"] for h in b]
+
+
+def test_record_adds_linear_head_models_for_test_runs(tmp_path):
+    """b_runs record: linear-head ablation (d) models join the test-run list with median epochs."""
+    from scripts.b_runs import MODELS, TEST_EXTRAS, record_training_length
+    from zsl.results import save_result
+    base = {m: TrainConfig(method="mse" if m.startswith("mse") else "infonce",
+                           text="bow" if m.endswith("bow") else "lstm", lr=3e-4) for m in MODELS}
+    experiments = {m: (m, cfg) for m, cfg in base.items()}
+    for key, (experiment, parent) in TEST_EXTRAS.items():
+        experiments[key] = (experiment, TrainConfig(**{**base[parent].to_dict(), "img_hidden": 0}))
+    for key, (experiment, cfg) in experiments.items():
+        for seed, best in zip((0, 1, 2), (9, 15, 12)):
+            save_result(experiment, "val", seed, {"acc": 0.5 + seed / 100, "p50": None, "r1": None,
+                        "r5": None, "r10": None}, cfg.to_dict(), 10, best_epoch=best, root=tmp_path,
+                        extra={"seen_acc": 0.4, "threads": 3})
+    selected = {m: {"config": cfg.to_dict()} for m, cfg in base.items()}
+    out = record_training_length(selected, root=tmp_path, out=tmp_path / "b_selected.json")
+    assert set(out) == set(MODELS) | set(TEST_EXTRAS)
+    for key in out:
+        assert out[key]["test_epochs"] == 12 and out[key]["val_best_epochs"] == [9, 15, 12]
+        assert out[key]["val_threads"] == 3
+    assert out["infonce_lstm_linear"]["config"]["img_hidden"] == 0
+    assert out["infonce_lstm_linear"]["derived_from"] == "infonce_lstm"
+    assert out["infonce_bow_linear"]["val_experiment"] == "b_ablation_d_infonce_bow_linear"
