@@ -1,0 +1,33 @@
+{
+  "scope": "trainval fitting only; stopped before all test inference and metrics",
+  "fit_images": 7057,
+  "fit_classes": 150,
+  "seen_heldout_images": 1764,
+  "vocabulary_size": 2371,
+  "validation_vocabulary_size": 1936,
+  "fresh_vocabulary_object": true,
+  "centered_fit_class_attribute_rank": 149,
+  "test_inference_performed": false,
+  "test_metrics_computed": false,
+  "models": {
+    "attr": {
+      "selected_validation_experiment": "pcacca_attr_i256_o128_k64_reg3",
+      "requested_other_pca": 128,
+      "effective_image_pca": 256,
+      "effective_other_pca": 128,
+      "effective_cca": 64,
+      "fresh_tfidf_fitted": false,
+      "attribute_rank_bound": 149
+    },
+    "desc": {
+      "selected_validation_experiment": "pcacca_desc_i128_o128_k64_reg0p01",
+      "requested_other_pca": 128,
+      "effective_image_pca": 128,
+      "effective_other_pca": 128,
+      "effective_cca": 64,
+      "fresh_tfidf_fitted": true,
+      "attribute_rank_bound": null
+    }
+  },
+  "dimension_note": "The selected attribute configuration requests 128 directions, so the trainval fit uses 128, bounded by the centered class-attribute rank of 149. 149 is a rank ceiling, not the selected effective dimension; hyperparameters were preserved."
+}
