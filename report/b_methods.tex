@@ -1,0 +1,66 @@
+% Owner B draft: neural encoders, objectives, training, model selection and ablation controls.
+% Needs \input{b_numbers} in the preamble and the tables in results/tables/b_selected.tex.
+\paragraph{Encoders.}
+All learned embeddings have $d=256$ dimensions and are L2-normalized before any comparison.
+The image head $\theta$ is an MLP $2048\to512\to256$ with a ReLU, applied to the frozen ResNet-101
+feature after a fixed input normalization chosen on validation: per-image L2 normalization, a
+z-score with training-image statistics, or none.
+The LSTM text encoder $\phi$ \citep{hochreiter1997lstm} embeds tokens in 128 dimensions trained from
+scratch, runs a single-layer LSTM with 512 hidden units, averages its hidden states over the
+non-padding tokens, and maps the mean linearly to 256 dimensions. Descriptions are right-padded to
+at most 30 tokens; because the average excludes padding, an embedding does not depend on the
+padded length. The bag-of-words (BoW) encoder averages the same kind of 128-dimensional word
+embeddings over non-padding tokens and applies a linear map. Both encoders share the
+vocabulary of 1,934 training-class words plus padding and unknown tokens. The attribute MLP $g$
+($312\to512\to256$) is trained in the same loop with the class-level contrastive loss and is
+described with the attribute results.
+
+\paragraph{Objectives.}
+InfoNCE uses the symmetric CLIP loss of literature-review item (i) on a batch of $B$ image--description
+pairs, with $s_{nm}=\cos(\theta(v_n),\phi(t_m))/\tau$; only the pair $(n,n)$ is positive.
+The temperature is stored as $\log(1/\tau)$, initialized at $\tau=0.07$, clamped so that
+$1/\tau\le100$, and excluded from weight decay. For ablation (a), the multi-positive loss
+takes as positives for image $n$ the set $P(n)=\{m:y_m=y_n\}$ of all batch descriptions of the
+same species, including its own:
+\[
+\ell_n=-\frac{1}{|P(n)|}\sum_{m\in P(n)}\log\frac{e^{s_{nm}}}{\sum_{k}e^{s_{nk}}},
+\]
+averaged over images and symmetrized with the same expression over descriptions.
+This is the supervised contrastive loss of \citet{khosla2020supcon} applied across modalities.
+For MSE, the image side is a fixed whitened PCA $u(v)=\Lambda^{-1/2}U^\top(x(v)-\mu)$: the top 256
+principal directions $U$, variances $\Lambda$ and mean $\mu$ of the unnormalized training-image
+features, so that $u$ has identity covariance on the training images. Only $\phi$ is trained, by
+minimizing $\lVert\phi(t_n)-u(v_n)\rVert_2^2$ averaged over the batch; at test time $u$ replaces
+$\theta$ and both outputs are L2-normalized. Note that this target whitens the raw features, while
+the InfoNCE heads use the normalization selected for them.
+
+\paragraph{Training.}
+An epoch visits every training image once, in random order, and pairs it with one description drawn
+uniformly from its descriptions (from its first $k$ in ablation (c)). The number of updates per epoch
+therefore does not depend on how many descriptions are available, and an image appears at most once
+per batch. We use AdamW \citep{loshchilov2019adamw} with batch size 256 and no weight decay on biases
+or the temperature. After every epoch we compute validation zero-shot accuracy, averaged per class;
+training stops after five epochs without improvement (at most 100 epochs; no run reached the cap) and
+the best epoch is restored. Class prototypes follow the zero-shot protocol: the normalized mean of the
+normalized embeddings of all descriptions of a class.
+
+\paragraph{Model selection.}
+For each description model we searched learning rate $\{10^{-3},3\times10^{-4}\}$, image input
+\{L2, z-score, none\} and weight decay $\{0.01,0.1\}$ with seeds 0 and 1 on the 50 validation classes;
+the MSE model has no image head, so only learning rate and weight decay apply. We chose the setting
+with the highest mean validation accuracy and reran it with seeds 0, 1 and 2
+(Table~\ref{tab:b-selected}). The training length for the final runs is the median best epoch of
+these three runs: \bInfoLstmTestEpochs{} epochs for InfoNCE + LSTM, \bInfoBowTestEpochs{} for
+InfoNCE + BoW and \bMseLstmTestEpochs{} for MSE + LSTM. The final runs refit the vocabulary, the
+input normalization and the PCA target on the 150 training and validation classes, train for exactly
+that many epochs without looking at any evaluation data, and evaluate once on the test classes.
+Runs use the CPU with a fixed number of threads: with the same seed, results differ across devices
+and thread counts, so all final runs use one machine and one thread setting.
+
+\paragraph{Ablation controls.}
+Ablation (a) reuses the selected InfoNCE + LSTM settings with the multi-positive loss; it was not tuned
+separately. Seen-class accuracy is measured on the 1,173 held-out images of the 100 training classes,
+classified among those 100 classes with prototypes built from their training descriptions (chance
+1\%); unseen-class accuracy is the 50-way validation task (chance 2\%). For ablation (d), the linear
+control replaces $\theta$ by a single linear map $2048\to256$ and keeps every other selected setting.
+With the BoW encoder, both sides of this control are then linear, like PCA + CCA.

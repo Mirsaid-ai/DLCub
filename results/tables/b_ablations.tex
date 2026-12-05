@@ -4,12 +4,12 @@
 Text & Image map & Objective & Unseen acc. & Seen acc. & Best epochs & Params \\
 \hline
 LSTM & MLP & InfoNCE & $56.42 \pm 0.73$ & $53.88 \pm 1.90$ & 20/24/15 & 2,874,369 \\
-LSTM & MLP & Multi-positive InfoNCE & $53.16 \pm 0.77$ & $54.75 \pm 2.35$ & 19/13/14 & 2,874,369 \\
+LSTM & MLP & Multi-positive & $53.16 \pm 0.77$ & $54.75 \pm 2.35$ & 19/13/14 & 2,874,369 \\
 LSTM & Linear & InfoNCE & $59.19 \pm 0.42$ & $54.17 \pm 0.30$ & 21/22/20 & 2,218,497 \\
 BoW & MLP & InfoNCE & $52.16 \pm 1.13$ & $52.30 \pm 2.56$ & 17/13/14 & 1,461,249 \\
 BoW & Linear & InfoNCE & $55.03 \pm 0.33$ & $51.47 \pm 0.43$ & 19/16/22 & 805,377 \\
-LSTM & Fixed PCA & MSE to whitened PCA & $60.27 \pm 1.45$ & $56.23 \pm 1.19$ & 20/24/33 & 1,693,952 \\
+LSTM & Fixed PCA & MSE & $60.27 \pm 1.45$ & $56.23 \pm 1.19$ & 20/24/33 & 1,693,952 \\
 \hline
-TF-IDF & Linear & PCA+CCA (closed form) & 59.20 & -- & -- & 0 \\
+TF-IDF & Linear & CCA & 59.20 & -- & -- & 0 \\
 \hline
 \end{tabular}
