@@ -20,10 +20,20 @@ Accuracy is mean per-class top-1; error bars and +/- are sample SD over three se
 
 ## Ablation (c) interpretation
 
+Across six configurations and three matched seeds, LSTM minus BoW averages +1.84 percentage points (BCa 95% CI [0.61, 3.17]; exact sign-flip p=0.0130; paired t p=0.0135; Wilcoxon p=0.0139). 13/18 differences are positive. The paired-difference sample SD is 2.84 points.
+At the configuration-mean level, 5/6 differences are positive (t p=0.0136; sign-flip p=0.0625). This supports an average LSTM advantage within this sweep, with dependence from reused seeds and configurations. None of the six individual three-seed comparisons reaches p<0.05 under the paired t test or exact sign-flip test.
+For LSTM, five minus ten descriptions gives +2.05 points (paired t 95% CI [-7.76, 11.85]; p=0.4639; exact sign-flip p=0.5000).
+For BoW, five minus ten descriptions gives +0.21 points (paired t 95% CI [-5.57, 6.00]; p=0.8892; exact sign-flip p=0.7500).
+The five-to-ten comparisons detect no change at the available sample size, consistent with a plateau. Three seeds do not establish equivalence or an optimum at five descriptions.
 At ten descriptions and all training images, LSTM averages 52.35% and BoW 51.26% (LSTM minus BoW +1.09 percentage points).
-With five descriptions, the means are 54.40% and 51.47%. More descriptions are not monotonically better: both observed means decrease from five to ten.
+Increasing descriptions from one to five improves the mean by 7.15 points for LSTM and 5.96 points for BoW.
 Increasing training images from 25% to 100% with ten descriptions improves LSTM by 7.92 points and BoW by 6.67 points.
-Both encoders benefit from more training images, and both peak at five descriptions per image rather than ten. The seed-to-seed spread is of the same order as the LSTM-BoW gap.
+
+## Retrieval interpretation
+
+Description PCA+CCA leads attribute PCA+CCA in recognition (59.20% versus 54.83%), but attribute PCA+CCA leads in P@50 (47.44% versus 44.36%). Recognition compares candidate prototypes for each image; P@50 compares images for each prototype. Their rankings can differ because they measure different ordering tasks.
+Across models and settings with cached text embeddings, mean R@1 ranges from 0.58% to 1.17%, above the random-ranking reference 0.0425% (one image out of 2,355). Each validation species has 47.1 images on average. Descriptions often emphasize shared species features, which can explain why class recognition is easier than identifying the exact source image. This is a possible explanation for the metric gap.
+The smallest validation class contains 32 images, so its maximum P@50 is 64%. The class-averaged ceiling, computed as the mean of min(class size, 50)/50, is 93.64%. These retrieval values come from the temporary scripts/compute_retrieval.py evaluator on saved validation embeddings. A synthetic cross-check will compare all five metrics with owner C's evaluator once it is implemented.
 
 ## Epoch cap evidence
 
@@ -41,4 +51,4 @@ Both encoders benefit from more training images, and both peak at five descripti
 ## Scope and handoff
 
 36 required one-factor runs are complete. The 36 optional interior grid points are not run.
-P@50 and R@1/5/10 remain pending owner C. Every neural run has a model checkpoint and normalized image/text embeddings, prototypes, labels, txt_img_idx and run metadata.
+P@50 and R@1/5/10 have been recovered for A's 38 cached runs with the temporary evaluator. Owner C's cross-check and B's local retrieval calculation remain pending. Every neural run has a model checkpoint and normalized image/text embeddings, prototypes, labels, txt_img_idx and run metadata.
