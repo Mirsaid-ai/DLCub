@@ -5,20 +5,54 @@
 \hline
 Experiment & $n$ & Acc & P@50 & R@1 & R@5 & R@10 & Params \\
 \hline
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d10\_\allowbreak f0p25 & 3 & $44.59 \pm 1.06$ & Pending & Pending & Pending & Pending & 1,461,249 \\
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d10\_\allowbreak f0p5 & 3 & $48.32 \pm 1.29$ & Pending & Pending & Pending & Pending & 1,461,249 \\
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d10\_\allowbreak f1 & 3 & $51.26 \pm 2.03$ & Pending & Pending & Pending & Pending & 1,461,249 \\
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d1\_\allowbreak f1 & 3 & $45.51 \pm 1.94$ & Pending & Pending & Pending & Pending & 1,461,249 \\
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d2\_\allowbreak f1 & 3 & $48.82 \pm 1.44$ & Pending & Pending & Pending & Pending & 1,461,249 \\
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d5\_\allowbreak f1 & 3 & $51.47 \pm 1.04$ & Pending & Pending & Pending & Pending & 1,461,249 \\
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d10\_\allowbreak f0p25 & 3 & $44.43 \pm 1.70$ & Pending & Pending & Pending & Pending & 2,874,369 \\
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d10\_\allowbreak f0p5 & 3 & $51.02 \pm 4.19$ & Pending & Pending & Pending & Pending & 2,874,369 \\
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d10\_\allowbreak f1 & 3 & $52.35 \pm 2.43$ & Pending & Pending & Pending & Pending & 2,874,369 \\
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d1\_\allowbreak f1 & 3 & $47.25 \pm 1.18$ & Pending & Pending & Pending & Pending & 2,874,369 \\
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d2\_\allowbreak f1 & 3 & $51.59 \pm 0.96$ & Pending & Pending & Pending & Pending & 2,874,369 \\
-ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d5\_\allowbreak f1 & 3 & $54.40 \pm 1.53$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d10\_\allowbreak f0p25 & 3 & $44.59 \pm 1.06$ & $38.47 \pm 0.69$ & $0.67 \pm 0.07$ & $3.01 \pm 0.16$ & $5.62 \pm 0.07$ & 1,461,249 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d10\_\allowbreak f0p5 & 3 & $48.32 \pm 1.29$ & $41.69 \pm 0.61$ & $0.74 \pm 0.04$ & $3.44 \pm 0.10$ & $6.29 \pm 0.24$ & 1,461,249 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d10\_\allowbreak f1 & 3 & $51.26 \pm 2.03$ & $44.59 \pm 0.61$ & $0.96 \pm 0.04$ & $4.05 \pm 0.22$ & $7.40 \pm 0.51$ & 1,461,249 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d1\_\allowbreak f1 & 3 & $45.51 \pm 1.94$ & $37.09 \pm 1.53$ & $0.58 \pm 0.04$ & $2.56 \pm 0.22$ & $4.89 \pm 0.41$ & 1,461,249 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d2\_\allowbreak f1 & 3 & $48.82 \pm 1.44$ & $39.88 \pm 2.20$ & $0.65 \pm 0.04$ & $2.98 \pm 0.09$ & $5.45 \pm 0.19$ & 1,461,249 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak bow\_\allowbreak d5\_\allowbreak f1 & 3 & $51.47 \pm 1.04$ & $42.31 \pm 1.20$ & $0.85 \pm 0.05$ & $3.70 \pm 0.13$ & $6.76 \pm 0.18$ & 1,461,249 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d10\_\allowbreak f0p25 & 3 & $44.43 \pm 1.70$ & $37.03 \pm 1.51$ & $0.80 \pm 0.05$ & $3.53 \pm 0.10$ & $6.39 \pm 0.17$ & 2,874,369 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d10\_\allowbreak f0p5 & 3 & $51.02 \pm 4.19$ & $42.13 \pm 2.66$ & $1.01 \pm 0.16$ & $4.43 \pm 0.60$ & $8.21 \pm 1.07$ & 2,874,369 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d10\_\allowbreak f1 & 3 & $52.35 \pm 2.43$ & $45.73 \pm 2.77$ & $1.11 \pm 0.23$ & $4.92 \pm 0.69$ & $8.86 \pm 0.86$ & 2,874,369 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d1\_\allowbreak f1 & 3 & $47.25 \pm 1.18$ & $37.68 \pm 1.54$ & $0.76 \pm 0.06$ & $3.20 \pm 0.17$ & $5.84 \pm 0.30$ & 2,874,369 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d2\_\allowbreak f1 & 3 & $51.59 \pm 0.96$ & $41.41 \pm 1.60$ & $0.97 \pm 0.11$ & $4.08 \pm 0.23$ & $7.15 \pm 0.23$ & 2,874,369 \\
+ablation\_\allowbreak c\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak d5\_\allowbreak f1 & 3 & $54.40 \pm 1.53$ & $44.65 \pm 1.66$ & $1.17 \pm 0.06$ & $4.96 \pm 0.10$ & $8.67 \pm 0.19$ & 2,874,369 \\
 audit\_\allowbreak pcacca\_\allowbreak desc\_\allowbreak leave\_\allowbreak one\_\allowbreak image\_\allowbreak out & 1 & 58.17 & Pending & Pending & Pending & Pending & 0 \\
+b\_\allowbreak ablation\_\allowbreak a\_\allowbreak multipos\_\allowbreak lstm & 3 & $53.16 \pm 0.77$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak ablation\_\allowbreak d\_\allowbreak infonce\_\allowbreak bow\_\allowbreak linear & 3 & $55.03 \pm 0.33$ & Pending & Pending & Pending & Pending & 805,377 \\
+b\_\allowbreak ablation\_\allowbreak d\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak linear & 3 & $59.19 \pm 0.42$ & Pending & Pending & Pending & Pending & 2,218,497 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p0003\_\allowbreak l2\_\allowbreak wd0p01 & 2 & $52.51 \pm 1.62$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p0003\_\allowbreak l2\_\allowbreak wd0p1 & 2 & $52.51 \pm 0.81$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p0003\_\allowbreak raw\_\allowbreak wd0p01 & 2 & $52.55 \pm 1.48$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p0003\_\allowbreak raw\_\allowbreak wd0p1 & 2 & $52.41 \pm 1.51$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p0003\_\allowbreak zscore\_\allowbreak wd0p01 & 2 & $51.68 \pm 0.87$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p0003\_\allowbreak zscore\_\allowbreak wd0p1 & 2 & $51.86 \pm 1.53$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p001\_\allowbreak l2\_\allowbreak wd0p01 & 2 & $51.62 \pm 0.67$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p001\_\allowbreak l2\_\allowbreak wd0p1 & 2 & $53.11 \pm 0.50$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p001\_\allowbreak raw\_\allowbreak wd0p01 & 2 & $53.14 \pm 1.07$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p001\_\allowbreak raw\_\allowbreak wd0p1 & 2 & $52.27 \pm 1.40$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p001\_\allowbreak zscore\_\allowbreak wd0p01 & 2 & $51.75 \pm 0.84$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak bow\_\allowbreak lr0p001\_\allowbreak zscore\_\allowbreak wd0p1 & 2 & $51.29 \pm 1.10$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p0003\_\allowbreak l2\_\allowbreak wd0p01 & 2 & $57.02 \pm 0.42$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p0003\_\allowbreak l2\_\allowbreak wd0p1 & 2 & $57.01 \pm 0.59$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p0003\_\allowbreak raw\_\allowbreak wd0p01 & 2 & $55.82 \pm 0.11$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p0003\_\allowbreak raw\_\allowbreak wd0p1 & 2 & $55.08 \pm 2.06$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p0003\_\allowbreak zscore\_\allowbreak wd0p01 & 2 & $55.55 \pm 0.35$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p0003\_\allowbreak zscore\_\allowbreak wd0p1 & 2 & $54.71 \pm 1.38$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p001\_\allowbreak l2\_\allowbreak wd0p01 & 2 & $54.40 \pm 3.71$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p001\_\allowbreak l2\_\allowbreak wd0p1 & 2 & $54.68 \pm 3.00$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p001\_\allowbreak raw\_\allowbreak wd0p01 & 2 & $56.23 \pm 1.57$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p001\_\allowbreak raw\_\allowbreak wd0p1 & 2 & $56.41 \pm 1.13$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p001\_\allowbreak zscore\_\allowbreak wd0p01 & 2 & $55.35 \pm 1.23$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak infonce\_\allowbreak lstm\_\allowbreak lr0p001\_\allowbreak zscore\_\allowbreak wd0p1 & 2 & $55.38 \pm 0.86$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+b\_\allowbreak tune\_\allowbreak mse\_\allowbreak lstm\_\allowbreak lr0p0003\_\allowbreak wd0p01 & 2 & $57.39 \pm 0.07$ & Pending & Pending & Pending & Pending & 1,693,952 \\
+b\_\allowbreak tune\_\allowbreak mse\_\allowbreak lstm\_\allowbreak lr0p0003\_\allowbreak wd0p1 & 2 & $57.39 \pm 0.12$ & Pending & Pending & Pending & Pending & 1,693,952 \\
+b\_\allowbreak tune\_\allowbreak mse\_\allowbreak lstm\_\allowbreak lr0p001\_\allowbreak wd0p01 & 2 & $59.46 \pm 0.50$ & Pending & Pending & Pending & Pending & 1,693,952 \\
+b\_\allowbreak tune\_\allowbreak mse\_\allowbreak lstm\_\allowbreak lr0p001\_\allowbreak wd0p1 & 2 & $58.29 \pm 3.46$ & Pending & Pending & Pending & Pending & 1,693,952 \\
 control\_\allowbreak pcacca\_\allowbreak attr\_\allowbreak l2 & 1 & 54.38 & Pending & N/A & N/A & N/A & 0 \\
+infonce\_\allowbreak bow & 3 & $52.16 \pm 1.13$ & Pending & Pending & Pending & Pending & 1,461,249 \\
+infonce\_\allowbreak lstm & 3 & $56.42 \pm 0.73$ & Pending & Pending & Pending & Pending & 2,874,369 \\
+mse\_\allowbreak lstm & 3 & $60.27 \pm 1.45$ & Pending & Pending & Pending & Pending & 1,693,952 \\
 pcacca\_\allowbreak attr\_\allowbreak i128\_\allowbreak o128\_\allowbreak k16\_\allowbreak reg0p001 & 1 & 40.61 & Pending & N/A & N/A & N/A & 0 \\
 pcacca\_\allowbreak attr\_\allowbreak i128\_\allowbreak o128\_\allowbreak k16\_\allowbreak reg0p01 & 1 & 47.31 & Pending & N/A & N/A & N/A & 0 \\
 pcacca\_\allowbreak attr\_\allowbreak i128\_\allowbreak o128\_\allowbreak k16\_\allowbreak reg0p1 & 1 & 48.16 & Pending & N/A & N/A & N/A & 0 \\
@@ -89,7 +123,7 @@ pcacca\_\allowbreak attr\_\allowbreak i256\_\allowbreak o128\_\allowbreak k64\_\
 pcacca\_\allowbreak attr\_\allowbreak i256\_\allowbreak o128\_\allowbreak k64\_\allowbreak reg1 & 1 & 54.46 & Pending & N/A & N/A & N/A & 0 \\
 pcacca\_\allowbreak attr\_\allowbreak i256\_\allowbreak o128\_\allowbreak k64\_\allowbreak reg10 & 1 & 52.87 & Pending & N/A & N/A & N/A & 0 \\
 pcacca\_\allowbreak attr\_\allowbreak i256\_\allowbreak o128\_\allowbreak k64\_\allowbreak reg100 & 1 & 49.35 & Pending & N/A & N/A & N/A & 0 \\
-pcacca\_\allowbreak attr\_\allowbreak i256\_\allowbreak o128\_\allowbreak k64\_\allowbreak reg3 & 1 & 54.83 & Pending & N/A & N/A & N/A & 0 \\
+pcacca\_\allowbreak attr\_\allowbreak i256\_\allowbreak o128\_\allowbreak k64\_\allowbreak reg3 & 1 & 54.83 & 47.44 & N/A & N/A & N/A & 0 \\
 pcacca\_\allowbreak attr\_\allowbreak i256\_\allowbreak o128\_\allowbreak k64\_\allowbreak reg30 & 1 & 50.86 & Pending & N/A & N/A & N/A & 0 \\
 pcacca\_\allowbreak attr\_\allowbreak i256\_\allowbreak o128\_\allowbreak k8\_\allowbreak reg0p001 & 1 & 26.97 & Pending & N/A & N/A & N/A & 0 \\
 pcacca\_\allowbreak attr\_\allowbreak i256\_\allowbreak o128\_\allowbreak k8\_\allowbreak reg0p01 & 1 & 36.25 & Pending & N/A & N/A & N/A & 0 \\
@@ -182,7 +216,7 @@ pcacca\_\allowbreak desc\_\allowbreak i128\_\allowbreak o128\_\allowbreak k32\_\
 pcacca\_\allowbreak desc\_\allowbreak i128\_\allowbreak o128\_\allowbreak k32\_\allowbreak reg0p01 & 1 & 57.82 & Pending & Pending & Pending & Pending & 0 \\
 pcacca\_\allowbreak desc\_\allowbreak i128\_\allowbreak o128\_\allowbreak k32\_\allowbreak reg0p1 & 1 & 57.47 & Pending & Pending & Pending & Pending & 0 \\
 pcacca\_\allowbreak desc\_\allowbreak i128\_\allowbreak o128\_\allowbreak k64\_\allowbreak reg0p001 & 1 & 58.37 & Pending & Pending & Pending & Pending & 0 \\
-pcacca\_\allowbreak desc\_\allowbreak i128\_\allowbreak o128\_\allowbreak k64\_\allowbreak reg0p01 & 1 & 59.20 & Pending & Pending & Pending & Pending & 0 \\
+pcacca\_\allowbreak desc\_\allowbreak i128\_\allowbreak o128\_\allowbreak k64\_\allowbreak reg0p01 & 1 & 59.20 & 44.36 & 0.63 & 2.75 & 4.83 & 0 \\
 pcacca\_\allowbreak desc\_\allowbreak i128\_\allowbreak o128\_\allowbreak k64\_\allowbreak reg0p1 & 1 & 58.75 & Pending & Pending & Pending & Pending & 0 \\
 pcacca\_\allowbreak desc\_\allowbreak i128\_\allowbreak o128\_\allowbreak k8\_\allowbreak reg0p001 & 1 & 43.12 & Pending & Pending & Pending & Pending & 0 \\
 pcacca\_\allowbreak desc\_\allowbreak i128\_\allowbreak o128\_\allowbreak k8\_\allowbreak reg0p01 & 1 & 43.07 & Pending & Pending & Pending & Pending & 0 \\
@@ -231,4 +265,5 @@ pcacca\_\allowbreak desc\_\allowbreak i64\_\allowbreak o128\_\allowbreak k8\_\al
 pcacca\_\allowbreak desc\_\allowbreak i64\_\allowbreak o128\_\allowbreak k8\_\allowbreak reg0p1 & 1 & 41.30 & Pending & Pending & Pending & Pending & 0 \\
 \hline
 \end{longtable}
+\noindent Retrieval source: temporary \texttt{compute\_retrieval.py}; verification against owner C's evaluator is pending.
 \endgroup

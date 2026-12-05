@@ -11,7 +11,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from zsl.results import METRIC_KEYS, RESULTS_DIR, load_results
+from zsl.results import METRIC_KEYS, RESULTS_DIR
+from scripts.a_result_io import load_run_records
 
 
 def aggregate(records):
@@ -28,7 +29,10 @@ def aggregate(records):
         parameters = {row["num_trainable"] for row in rows}
         if len(parameters) != 1:
             raise ValueError(f"Parameter counts differ across seeds for {name}")
-        item = {"experiment": name, "n_seeds": len(rows), "num_trainable": parameters.pop()}
+        item = {"experiment": name, "n_seeds": len(rows), "num_trainable": parameters.pop(),
+                "retrieval_source": ("scripts/compute_retrieval.py (temporary)"
+                                     if any(row["extra"].get("temporary_retrieval_metrics")
+                                            for row in rows) else "shared or unavailable")}
         for key in METRIC_KEYS:
             values = [row["metrics"][key] for row in rows if row["metrics"][key] is not None]
             not_applicable = all(key in row["extra"].get("not_applicable_metrics", [])
@@ -62,7 +66,10 @@ def write_latex(rows, path, labels=None):
         label = (labels or {}).get(row["experiment"], row["experiment"]).replace("_", r"\_\allowbreak ")
         values = [label, str(row["n_seeds"])] + [latex_value(row, key) for key in METRIC_KEYS]
         lines.append(" & ".join(values + [f"{row['num_trainable']:,}"]) + r" \\")
-    lines.extend([r"\hline", r"\end{longtable}", r"\endgroup", ""])
+    lines.extend([r"\hline", r"\end{longtable}",
+                  r"\noindent Retrieval source: temporary \texttt{compute\_retrieval.py}; "
+                  r"verification against owner C's evaluator is pending.",
+                  r"\endgroup", ""])
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -71,7 +78,7 @@ def main():
     parser.add_argument("--root", type=Path, default=RESULTS_DIR)
     parser.add_argument("--split", choices=("val", "test"), default="val")
     args = parser.parse_args()
-    records = load_results(split=args.split, root=args.root)
+    records = load_run_records(split=args.split, root=args.root, include_retrieval=True)
     if not records:
         raise ValueError(f"No saved {args.split} results")
     rows = aggregate(records)
@@ -89,6 +96,13 @@ def main():
                        "ablation_c_infonce_bow_d10_f1": "InfoNCE BoW (full data)"})
         write_latex([row for row in rows if row["experiment"] in labels],
                     folder / "selected_val.tex", labels)
+        main_labels = {entry["experiment"]: f"PCA+CCA ({side})"
+                       for side, entry in selection["selected"].items()}
+        main_labels.update({"infonce_lstm": "InfoNCE + LSTM (B selected)",
+                            "infonce_bow": "InfoNCE + BoW (B selected)",
+                            "mse_lstm": "MSE + LSTM (B selected)"})
+        write_latex([row for row in rows if row["experiment"] in main_labels],
+                    folder / "main_val.tex", main_labels)
         write_latex([row for row in rows if row["experiment"].startswith("ablation_c_")],
                     folder / "ablation_c_val.tex")
         for key in METRIC_KEYS:
@@ -99,7 +113,11 @@ def main():
                 if row["experiment"] in labels:
                     lines.append(f"{labels[row['experiment']]} & {row['n_seeds']} & "
                                  f"{latex_value(row, key)} & {row['num_trainable']:,} " + r"\\")
-            lines.extend([r"\hline", r"\end{tabular}", ""])
+            lines.extend([r"\hline", r"\end{tabular}"])
+            if key != "acc":
+                lines.append(r"\par\smallskip{\footnotesize Retrieval source: temporary "
+                             r"\texttt{compute\_retrieval.py}; pending owner C verification.}")
+            lines.append("")
             (folder / f"selected_val_{key}.tex").write_text("\n".join(lines), encoding="utf-8")
     print(f"Generated {len(rows)} grouped rows in {folder}")
 
