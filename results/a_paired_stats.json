@@ -13,7 +13,8 @@
     "The six configuration means are a sensitivity analysis, not independent dataset replications.",
     "All tests are exploratory and unadjusted for multiple comparisons.",
     "Comparisons with deterministic PCA+CCA use one-sample seed differences against a fixed reference.",
-    "With three nonzero pairs, the smallest two-sided exact sign-flip p-value is 0.25; BCa intervals are fragile."
+    "With three nonzero pairs, the smallest two-sided exact sign-flip p-value is 0.25; BCa intervals are fragile.",
+    "The pooled ablation (d) row combines both encoders under one intervention; it pools an effect, not independent datasets."
   ],
   "ablation_c": {
     "by_configuration": {
@@ -580,6 +581,34 @@
       ],
       "bca_status": "finite"
     }
+  },
+  "ablation_d_pooled": {
+    "n": 6,
+    "differences_pp": [
+      2.6368087204550306,
+      1.7092331639782743,
+      3.959884077175324,
+      2.0109880487614085,
+      2.924014396312913,
+      3.6866451444184434
+    ],
+    "mean_pp": 2.821262258516899,
+    "sample_sd_pp": 0.8925336180510822,
+    "positive": 6,
+    "negative": 0,
+    "t_ci95_pp": [
+      1.8846056699287836,
+      3.7579188471050142
+    ],
+    "t_statistic": 7.742736883153381,
+    "t_p": 0.0005743625513788846,
+    "wilcoxon_p": 0.03125,
+    "sign_flip_p": 0.03125,
+    "bca_ci95_pp": [
+      2.1693024585287604,
+      3.4756469266592465
+    ],
+    "bca_status": "finite"
   },
   "against_fixed_cca": {
     "b_ablation_d_infonce_lstm_linear": {

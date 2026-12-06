@@ -111,6 +111,7 @@ def build_statistics(root=RESULTS_DIR):
               for encoder in ("lstm", "bow")}
     d = {encoder: comparison(records, f"b_ablation_d_infonce_{encoder}_linear",
                              f"infonce_{encoder}", "img_hidden") for encoder in ("lstm", "bow")}
+    d_pooled = summarize([value for group in d.values() for value in group["differences_pp"]])
     selection = json.loads((Path(root) / "cca_val_selection.json").read_text())
     name = selection["selected"]["desc"]["experiment"]
     baseline = [row for row in records if row["experiment"] == name]
@@ -135,10 +136,11 @@ def build_statistics(root=RESULTS_DIR):
             "All tests are exploratory and unadjusted for multiple comparisons.",
             "Comparisons with deterministic PCA+CCA use one-sample seed differences against a fixed reference.",
             "With three nonzero pairs, the smallest two-sided exact sign-flip p-value is 0.25; BCa intervals are fragile.",
+            "The pooled ablation (d) row combines both encoders under one intervention; it pools an effect, not independent datasets.",
         ],
         "ablation_c": {"by_configuration": c, "pooled": pooled,
                        "configuration_means": sensitivity, "five_minus_ten": amount},
-        "ablation_d": d, "against_fixed_cca": vs_cca,
+        "ablation_d": d, "ablation_d_pooled": d_pooled, "against_fixed_cca": vs_cca,
     }
 
 
@@ -159,6 +161,7 @@ def write_outputs(result, root):
     rows += [(f"(c) {name}: 5 - 10 descriptions", group)
              for name, group in result["ablation_c"]["five_minus_ten"].items()]
     rows += [(f"(d) {name}: linear - MLP", group) for name, group in result["ablation_d"].items()]
+    rows += [("(d) pooled over encoders", result["ablation_d_pooled"])]
     rows += [(f"{name} - fixed CCA", group) for name, group in result["against_fixed_cca"].items()]
     lines = ["# Validation paired statistics", "", *result["notes"], "",
              "| Comparison | n | Differences (pp) | Mean (pp) | t 95% CI | BCa 95% CI | t p | Wilcoxon p | Sign-flip p |",
@@ -222,11 +225,17 @@ def write_discussion_d(result, path):
             f"of {group['mean_pp']:.2f} percentage points "
             f"(t 95\\% CI {interval(group['t_ci95_pp'])}; paired t $p={pvalue(group['t_p'])}$; "
             f"Wilcoxon $p={pvalue(group['wilcoxon_p'])}$; exact sign-flip $p={pvalue(group['sign_flip_p'])}$).")
+    pooled = result["ablation_d_pooled"]
+    positive = sum(1 for value in pooled["differences_pp"] if value > 0)
     paragraphs.append(
-        "The extra image-head nonlinearity therefore has a negative observed effect in these configurations. "
-        "At the unadjusted 0.05 threshold, the paired t test detects the BoW improvement but not the LSTM improvement. "
-        "With only three matched seeds, exact tests cannot reach 0.05, so the direction is more secure than "
-        "a claim of statistical significance across runs.")
+        f"Both encoders undergo the same intervention, so the six matched differences can be pooled: the linear "
+        f"head gains {pooled['mean_pp']:.2f} percentage points "
+        f"(t 95\\% CI {interval(pooled['t_ci95_pp'])}; BCa 95\\% CI {interval(pooled['bca_ci95_pp'])}; "
+        f"paired t $p={pvalue(pooled['t_p'])}$; Wilcoxon $p={pvalue(pooled['wilcoxon_p'])}$; "
+        f"exact sign-flip $p={pvalue(pooled['sign_flip_p'])}$), with {positive} of {pooled['n']} pairs favouring "
+        f"the linear head. Pooling raises an effect across two encoders rather than replicating a dataset, and "
+        f"the exact test is at its {pooled['n']}-pair floor, but the direction is consistent in every run: the "
+        f"extra image-head nonlinearity costs accuracy in these configurations.")
     bow = fixed["b_ablation_d_infonce_bow_linear"]
     paragraphs += [
         r"\paragraph{What remains different from PCA+CCA.}",
@@ -265,6 +274,9 @@ def main():
     else:
         result = build_statistics(args.root)
         write_outputs(result, args.root)
+        # Regenerate the prose in the same run, so the discussion can never go stale
+        # against the table it cites.
+        write_discussion_d(result, args.root.parent / "report" / "a_discussion_d.tex")
     print(json.dumps({"pooled_c": result["ablation_c"]["pooled"],
                       "ablation_d": {key: {k: value[k] for k in ("mean_pp", "t_p", "sign_flip_p")}
                                      for key, value in result["ablation_d"].items()}}, indent=2))

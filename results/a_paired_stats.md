@@ -6,6 +6,7 @@ The six configuration means are a sensitivity analysis, not independent dataset 
 All tests are exploratory and unadjusted for multiple comparisons.
 Comparisons with deterministic PCA+CCA use one-sample seed differences against a fixed reference.
 With three nonzero pairs, the smallest two-sided exact sign-flip p-value is 0.25; BCa intervals are fragile.
+The pooled ablation (d) row combines both encoders under one intervention; it pools an effect, not independent datasets.
 
 | Comparison | n | Differences (pp) | Mean (pp) | t 95% CI | BCa 95% CI | t p | Wilcoxon p | Sign-flip p |
 | --- | ---: | --- | ---: | --- | --- | ---: | ---: | ---: |
@@ -21,6 +22,7 @@ With three nonzero pairs, the smallest two-sided exact sign-flip p-value is 0.25
 | (c) bow: 5 - 10 descriptions | 3 | -2.21, 2.43, 0.42 | 0.21 | [-5.57, 6.00] | [-2.21, 2.43] | 0.8892 | 0.7500 | 0.7500 |
 | (d) lstm: linear - MLP | 3 | 2.64, 1.71, 3.96 | 2.77 | [-0.04, 5.58] | [1.71, 3.96] | 0.0514 | 0.2500 | 0.2500 |
 | (d) bow: linear - MLP | 3 | 2.01, 2.92, 3.69 | 2.87 | [0.79, 4.96] | [2.01, 3.69] | 0.0273 | 0.2500 | 0.2500 |
+| (d) pooled over encoders | 6 | 2.64, 1.71, 3.96, 2.01, 2.92, 3.69 | 2.82 | [1.88, 3.76] | [2.17, 3.48] | 0.0006 | 0.0312 | 0.0312 |
 | b_ablation_d_infonce_lstm_linear - fixed CCA | 3 | 0.08, -0.47, 0.36 | -0.01 | [-1.06, 1.04] | [-0.47, 0.27] | 0.9787 | 1.0000 | 1.0000 |
 | b_ablation_d_infonce_bow_linear - fixed CCA | 3 | -3.98, -3.98, -4.54 | -4.17 | [-4.98, -3.36] | [-4.54, -3.98] | 0.0020 | 0.2500 | 0.2500 |
 | mse_lstm - fixed CCA | 3 | 0.61, -0.10, 2.69 | 1.07 | [-2.53, 4.67] | [0.14, 2.69] | 0.3289 | 0.5000 | 0.5000 |

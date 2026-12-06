@@ -6,7 +6,7 @@ Replacing the MLP image head with a single linear projection raises LSTM InfoNCE
 
 Replacing the MLP image head with a single linear projection raises BoW InfoNCE accuracy from 52.16\% to 55.03\%, a mean paired gain of 2.87 percentage points (t 95\% CI [0.79, 4.96]; paired t $p=0.0273$; Wilcoxon $p=0.2500$; exact sign-flip $p=0.2500$).
 
-The extra image-head nonlinearity therefore has a negative observed effect in these configurations. At the unadjusted 0.05 threshold, the paired t test detects the BoW improvement but not the LSTM improvement. With only three matched seeds, exact tests cannot reach 0.05, so the direction is more secure than a claim of statistical significance across runs.
+Both encoders undergo the same intervention, so the six matched differences can be pooled: the linear head gains 2.82 percentage points (t 95\% CI [1.88, 3.76]; BCa 95\% CI [2.17, 3.48]; paired t $p=0.0006$; Wilcoxon $p=0.0312$; exact sign-flip $p=0.0312$), with 6 of 6 pairs favouring the linear head. Pooling raises an effect across two encoders rather than replicating a dataset, and the exact test is at its 6-pair floor, but the direction is consistent in every run: the extra image-head nonlinearity costs accuracy in these configurations.
 
 \paragraph{What remains different from PCA+CCA.}
 
