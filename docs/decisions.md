@@ -139,8 +139,23 @@ Each run refits on the 150 trainval classes with `TrainConfig(**{**entry["config
 **Affects:** A's generated statistics and discussions, B's interpretation of validation comparisons, and C's final report. scripts/paired_stats.py is the source for all reported differences and intervals.
 
 ## Attribute dimensions after trainval refitting
-**Decision:** Preserve the validation-selected request of 128 attribute PCA directions when refitting on the 150 trainval classes. The measured centered class-attribute rank is 149; the selected effective dimension is 128.
+**Earlier fit-only check:** Refit on the 150 trainval classes with the saved requested width of 128 attribute PCA directions. The measured centered class-attribute rank is 149; the selected effective dimension is 128.
 
 **Reason:** The validation fit was capped at 99 by its 100 classes. The larger trainval rank permits the original 128-direction request. Increasing it to 149 would change the selected hyperparameter.
 
 **Affects:** A's fit-only smoke test and C's final refit. results/a_trainval_fit_dry_run.json records fresh vocabulary/TF-IDF/PCA/CCA fitting; inference methods were disabled, and no test predictions or metrics were computed.
+
+## Official C evaluation
+
+The earlier fit-only protocol check retained the requested 128 attribute
+directions. For the official test refit, the confirmed attribute PCA width was
+99, and description TF-IDF PCA remained 128. We retained 64 canonical
+directions in each CCA fit. Neural models were refit with the validation-selected
+epoch counts on CPU using three PyTorch threads per run. The attribute MLP used
+its median validation best epoch of seven.
+
+The final batch evaluates each fitted model and seed once on the official
+test gallery. For full description validation metrics, we replayed the
+original seeds to their already recorded best epochs before computing
+retrieval, without selecting new settings. The final report uses the saved
+outputs and compares the two PCA+CCA modalities by paired photo filename.

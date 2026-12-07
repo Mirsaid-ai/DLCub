@@ -4,10 +4,9 @@ We use CUB-200-2011 and its ten visual descriptions per image
 \citep{wah2011cub,reed2016descriptions}, with the xlsa17 proposed split and
 frozen 2048-dimensional ResNet-101 features \citep{xian2018evaluation}.
 The validation stage fits on 4,702 images from 100 classes and evaluates
-2,355 images from 50 disjoint validation classes. The final protocol calls
-for fresh fitting on 7,057 images from 150 training-plus-validation classes
-and a single evaluation on 2,967 images from 50 test classes; that final
-evaluation has not been performed for these development results.
+2,355 images from 50 disjoint validation classes. The final stage refits
+on 7,057 images from 150 training-plus-validation classes and evaluates
+2,967 images from 50 held-out test classes.
 The 1,764 held-out seen-class images never enter fitting. During validation,
 that pool is filtered to the 100 fit classes.
 Labels are mapped through the release's class-name list rather than assumed

@@ -1,0 +1,18 @@
+\begin{table}[!ht]
+\centering\small
+\caption{Validation and test P@50 (\%).}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Model & Validation & Test \\
+\midrule
+PCA+CCA (descriptions) & 44.36 & 42.00 \\
+PCA+CCA (attributes) & 47.44 & 46.44 \\
+InfoNCE + LSTM & $45.67 \pm 1.43$ & $47.01 \pm 0.37$ \\
+InfoNCE + BoW & $43.35 \pm 1.23$ & $44.72 \pm 1.25$ \\
+MSE + LSTM & $40.39 \pm 2.40$ & $37.36 \pm 1.26$ \\
+Attribute MLP & $46.31 \pm 2.30$ & $54.79 \pm 0.41$ \\
+InfoNCE + LSTM (linear) & $44.29 \pm 0.12$ & $46.19 \pm 0.90$ \\
+InfoNCE + BoW (linear) & $42.45 \pm 0.51$ & $41.91 \pm 0.69$ \\
+\bottomrule
+\end{tabular}
+\end{table}

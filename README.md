@@ -74,11 +74,29 @@ and every description configuration in `results/b_selected.json`. Rehearsals
 write to `data/cache/final_dry_run/` by default. Use `--output-root` to choose a
 fresh destination for a repeat run.
 
-Once the team has frozen the experiment settings, run `python -m scripts.run_final
---split test --attribute-pca <confirmed-width>`, replacing `<confirmed-width>`
-with 99 or 128 as agreed with A. This refits on the 150 train-plus-validation
-species with fixed neural epoch counts and evaluates the 50 test species after
-fitting. The attribute MLP takes its epoch count from the median of its three
-saved validation runs. The runner saves metrics, predictions, and evaluation
-embeddings under `results/` for the tables and figures. Existing runs are never
-overwritten.
+## Reproduce the final report
+
+The official attribute PCA width is **99**. The runner sets this on the model
+as `n_other_pca`. The description baseline keeps 128 text PCA directions.
+The test command refits on the 150 train-plus-validation species, uses fixed
+neural epoch counts, and scores the 50 test species after fitting.
+
+```bash
+python -m scripts.run_attr --output-root data/cache/attr_replay
+python -m scripts.replay_validation --output-root data/cache/validation_reproduced
+python -m scripts.run_final --split test --attribute-pca 99 --output-root results_reproduced
+python -m scripts.final_report --validation-root data/cache/validation_reproduced --test-root results_reproduced
+```
+
+The report sources use the released metrics and figures in `results/`, so a
+PDF rebuild needs TeX and BibTeX but can reuse those outputs:
+
+```bash
+python scripts/build_report.py
+```
+
+The final refit reads the committed attribute validation results to choose its
+fixed epoch count. The retrieval figure uses the description PCA+CCA embedding
+archive retained by the final runner and the downloaded CUB photos and Reed
+descriptions. Metrics and per-photo predictions are the compact results shared
+with the report. Existing final runs are protected from overwrites.

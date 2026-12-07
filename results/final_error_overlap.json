@@ -1,0 +1,315 @@
+{
+  "comparison": [
+    "pcacca_desc",
+    "pcacca_attr"
+  ],
+  "counts": {
+    "both_correct": 1141,
+    "description_only_correct": 469,
+    "attribute_only_correct": 457,
+    "both_wrong": 900,
+    "shared_error_jaccard": 0.4928806133625411
+  },
+  "per_class": [
+    {
+      "species": "Groove_billed_Ani",
+      "images": 60,
+      "description_accuracy": 0.85,
+      "attribute_accuracy": 0.21666666666666667
+    },
+    {
+      "species": "Henslow_Sparrow",
+      "images": 60,
+      "description_accuracy": 0.48333333333333334,
+      "attribute_accuracy": 0.11666666666666667
+    },
+    {
+      "species": "Black_billed_Cuckoo",
+      "images": 60,
+      "description_accuracy": 0.6,
+      "attribute_accuracy": 0.25
+    },
+    {
+      "species": "White_breasted_Nuthatch",
+      "images": 60,
+      "description_accuracy": 0.5833333333333334,
+      "attribute_accuracy": 0.25
+    },
+    {
+      "species": "Orange_crowned_Warbler",
+      "images": 60,
+      "description_accuracy": 0.45,
+      "attribute_accuracy": 0.11666666666666667
+    },
+    {
+      "species": "Sayornis",
+      "images": 60,
+      "description_accuracy": 0.48333333333333334,
+      "attribute_accuracy": 0.16666666666666666
+    },
+    {
+      "species": "Northern_Fulmar",
+      "images": 60,
+      "description_accuracy": 0.8,
+      "attribute_accuracy": 0.5333333333333333
+    },
+    {
+      "species": "Brown_Creeper",
+      "images": 59,
+      "description_accuracy": 0.3050847457627119,
+      "attribute_accuracy": 0.05084745762711865
+    },
+    {
+      "species": "White_eyed_Vireo",
+      "images": 60,
+      "description_accuracy": 0.43333333333333335,
+      "attribute_accuracy": 0.23333333333333334
+    },
+    {
+      "species": "Pileated_Woodpecker",
+      "images": 60,
+      "description_accuracy": 0.8166666666666667,
+      "attribute_accuracy": 0.6166666666666667
+    },
+    {
+      "species": "Green_tailed_Towhee",
+      "images": 60,
+      "description_accuracy": 0.5833333333333334,
+      "attribute_accuracy": 0.4
+    },
+    {
+      "species": "Le_Conte_Sparrow",
+      "images": 59,
+      "description_accuracy": 0.4915254237288136,
+      "attribute_accuracy": 0.3559322033898305
+    },
+    {
+      "species": "Red_legged_Kittiwake",
+      "images": 53,
+      "description_accuracy": 0.7358490566037735,
+      "attribute_accuracy": 0.6226415094339622
+    },
+    {
+      "species": "Common_Yellowthroat",
+      "images": 60,
+      "description_accuracy": 0.21666666666666667,
+      "attribute_accuracy": 0.11666666666666667
+    },
+    {
+      "species": "Tree_Swallow",
+      "images": 60,
+      "description_accuracy": 0.5833333333333334,
+      "attribute_accuracy": 0.5166666666666667
+    },
+    {
+      "species": "Kentucky_Warbler",
+      "images": 59,
+      "description_accuracy": 0.576271186440678,
+      "attribute_accuracy": 0.5254237288135594
+    },
+    {
+      "species": "Pied_billed_Grebe",
+      "images": 60,
+      "description_accuracy": 0.8833333333333333,
+      "attribute_accuracy": 0.8333333333333334
+    },
+    {
+      "species": "Brandt_Cormorant",
+      "images": 59,
+      "description_accuracy": 0.711864406779661,
+      "attribute_accuracy": 0.6779661016949152
+    },
+    {
+      "species": "Boat_tailed_Grackle",
+      "images": 60,
+      "description_accuracy": 0.6166666666666667,
+      "attribute_accuracy": 0.5833333333333334
+    },
+    {
+      "species": "Orchard_Oriole",
+      "images": 59,
+      "description_accuracy": 0.6779661016949152,
+      "attribute_accuracy": 0.6610169491525424
+    },
+    {
+      "species": "American_Pipit",
+      "images": 60,
+      "description_accuracy": 0.35,
+      "attribute_accuracy": 0.3333333333333333
+    },
+    {
+      "species": "Yellow_headed_Blackbird",
+      "images": 56,
+      "description_accuracy": 0.32142857142857145,
+      "attribute_accuracy": 0.32142857142857145
+    },
+    {
+      "species": "Tropical_Kingbird",
+      "images": 60,
+      "description_accuracy": 0.6666666666666666,
+      "attribute_accuracy": 0.6666666666666666
+    },
+    {
+      "species": "Tree_Sparrow",
+      "images": 60,
+      "description_accuracy": 0.5333333333333333,
+      "attribute_accuracy": 0.5333333333333333
+    },
+    {
+      "species": "Mallard",
+      "images": 60,
+      "description_accuracy": 0.9,
+      "attribute_accuracy": 0.9166666666666666
+    },
+    {
+      "species": "Mockingbird",
+      "images": 60,
+      "description_accuracy": 0.38333333333333336,
+      "attribute_accuracy": 0.4
+    },
+    {
+      "species": "Green_Violetear",
+      "images": 60,
+      "description_accuracy": 0.9833333333333333,
+      "attribute_accuracy": 1.0
+    },
+    {
+      "species": "Scarlet_Tanager",
+      "images": 60,
+      "description_accuracy": 0.95,
+      "attribute_accuracy": 0.9666666666666667
+    },
+    {
+      "species": "Scott_Oriole",
+      "images": 60,
+      "description_accuracy": 0.43333333333333335,
+      "attribute_accuracy": 0.4666666666666667
+    },
+    {
+      "species": "Bronzed_Cowbird",
+      "images": 60,
+      "description_accuracy": 0.6,
+      "attribute_accuracy": 0.6666666666666666
+    },
+    {
+      "species": "Caspian_Tern",
+      "images": 60,
+      "description_accuracy": 0.9,
+      "attribute_accuracy": 0.9666666666666667
+    },
+    {
+      "species": "Magnolia_Warbler",
+      "images": 59,
+      "description_accuracy": 0.13559322033898305,
+      "attribute_accuracy": 0.2033898305084746
+    },
+    {
+      "species": "Pomarine_Jaeger",
+      "images": 60,
+      "description_accuracy": 0.7666666666666667,
+      "attribute_accuracy": 0.85
+    },
+    {
+      "species": "Field_Sparrow",
+      "images": 59,
+      "description_accuracy": 0.4067796610169492,
+      "attribute_accuracy": 0.5084745762711864
+    },
+    {
+      "species": "Loggerhead_Shrike",
+      "images": 60,
+      "description_accuracy": 0.7666666666666667,
+      "attribute_accuracy": 0.8833333333333333
+    },
+    {
+      "species": "Red_cockaded_Woodpecker",
+      "images": 58,
+      "description_accuracy": 0.8793103448275862,
+      "attribute_accuracy": 1.0
+    },
+    {
+      "species": "Yellow_bellied_Flycatcher",
+      "images": 59,
+      "description_accuracy": 0.3898305084745763,
+      "attribute_accuracy": 0.5254237288135594
+    },
+    {
+      "species": "Red_headed_Woodpecker",
+      "images": 60,
+      "description_accuracy": 0.5666666666666667,
+      "attribute_accuracy": 0.7166666666666667
+    },
+    {
+      "species": "Cape_May_Warbler",
+      "images": 60,
+      "description_accuracy": 0.4,
+      "attribute_accuracy": 0.55
+    },
+    {
+      "species": "Evening_Grosbeak",
+      "images": 60,
+      "description_accuracy": 0.4666666666666667,
+      "attribute_accuracy": 0.6333333333333333
+    },
+    {
+      "species": "White_crowned_Sparrow",
+      "images": 60,
+      "description_accuracy": 0.3333333333333333,
+      "attribute_accuracy": 0.5
+    },
+    {
+      "species": "Wilson_Warbler",
+      "images": 60,
+      "description_accuracy": 0.48333333333333334,
+      "attribute_accuracy": 0.65
+    },
+    {
+      "species": "Barn_Swallow",
+      "images": 60,
+      "description_accuracy": 0.55,
+      "attribute_accuracy": 0.7333333333333333
+    },
+    {
+      "species": "Yellow_throated_Vireo",
+      "images": 59,
+      "description_accuracy": 0.2542372881355932,
+      "attribute_accuracy": 0.4576271186440678
+    },
+    {
+      "species": "Yellow_billed_Cuckoo",
+      "images": 59,
+      "description_accuracy": 0.3898305084745763,
+      "attribute_accuracy": 0.6101694915254238
+    },
+    {
+      "species": "Chestnut_sided_Warbler",
+      "images": 60,
+      "description_accuracy": 0.31666666666666665,
+      "attribute_accuracy": 0.55
+    },
+    {
+      "species": "Blue_winged_Warbler",
+      "images": 60,
+      "description_accuracy": 0.31666666666666665,
+      "attribute_accuracy": 0.6
+    },
+    {
+      "species": "Cerulean_Warbler",
+      "images": 60,
+      "description_accuracy": 0.45,
+      "attribute_accuracy": 0.7833333333333333
+    },
+    {
+      "species": "Baird_Sparrow",
+      "images": 50,
+      "description_accuracy": 0.12,
+      "attribute_accuracy": 0.46
+    },
+    {
+      "species": "Savannah_Sparrow",
+      "images": 60,
+      "description_accuracy": 0.16666666666666666,
+      "attribute_accuracy": 0.6166666666666667
+    }
+  ]
+}
