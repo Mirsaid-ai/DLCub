@@ -1,0 +1,125 @@
+{
+  "experiment": "infonce_bow",
+  "split": "val",
+  "seed": 1,
+  "metrics": {
+    "acc": 0.5229632354468198,
+    "p50": 0.428,
+    "chance_acc": 0.02,
+    "chance_p50": 0.02,
+    "r1": 0.009936305732484076,
+    "chance_r1": 0.0004246284501061571,
+    "r5": 0.04016985138004246,
+    "chance_r5": 0.0021231422505307855,
+    "r10": 0.07346072186836518,
+    "chance_r10": 0.004246284501061571
+  },
+  "config": {
+    "method": "infonce",
+    "text": "bow",
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "batch_size": 256,
+    "max_epochs": 100,
+    "patience": 5,
+    "epochs": null,
+    "img_hidden": 512,
+    "img_input": "raw",
+    "tau_init": 0.07,
+    "learn_tau": true,
+    "emb_dim": 128,
+    "lstm_hidden": 512,
+    "desc_per_image": 10,
+    "image_fraction": 1.0
+  },
+  "num_trainable": 1461249,
+  "best_epoch": 13,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 5.001801356311962,
+      "tau": 0.0701703354716301,
+      "seconds": 0.13
+    },
+    {
+      "epoch": 2,
+      "loss": 4.520055138674354,
+      "tau": 0.0700857862830162,
+      "seconds": 0.13
+    },
+    {
+      "epoch": 3,
+      "loss": 4.347030287141853,
+      "tau": 0.06999058276414871,
+      "seconds": 0.12
+    },
+    {
+      "epoch": 4,
+      "loss": 4.238517636798484,
+      "tau": 0.06985586881637573,
+      "seconds": 0.12
+    },
+    {
+      "epoch": 5,
+      "loss": 4.164091066622521,
+      "tau": 0.069691963493824,
+      "seconds": 0.14
+    },
+    {
+      "epoch": 6,
+      "loss": 4.079424442610097,
+      "tau": 0.06935165077447891,
+      "seconds": 0.13
+    },
+    {
+      "epoch": 7,
+      "loss": 4.001585937266348,
+      "tau": 0.06887122243642807,
+      "seconds": 0.12
+    },
+    {
+      "epoch": 8,
+      "loss": 3.933341824820781,
+      "tau": 0.06823170930147171,
+      "seconds": 0.12
+    },
+    {
+      "epoch": 9,
+      "loss": 3.912860204898667,
+      "tau": 0.06761804968118668,
+      "seconds": 0.12
+    },
+    {
+      "epoch": 10,
+      "loss": 3.879024991072375,
+      "tau": 0.06711071729660034,
+      "seconds": 0.12
+    },
+    {
+      "epoch": 11,
+      "loss": 3.826120260977735,
+      "tau": 0.06660342961549759,
+      "seconds": 0.12
+    },
+    {
+      "epoch": 12,
+      "loss": 3.7916105829974733,
+      "tau": 0.06604114174842834,
+      "seconds": 0.12
+    },
+    {
+      "epoch": 13,
+      "loss": 3.726286632971072,
+      "tau": 0.0652066320180893,
+      "seconds": 0.12
+    }
+  ],
+  "extra": {
+    "source_experiment": "infonce_bow",
+    "original_validation_acc": 0.5229632354468198,
+    "device": "cpu",
+    "threads": 1,
+    "replayed_validation_epoch": true
+  },
+  "saved_at": "2026-12-06 21:15:20"
+}

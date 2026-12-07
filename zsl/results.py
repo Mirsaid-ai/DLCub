@@ -6,6 +6,7 @@ report is built from these files with load_results(); never type numbers by hand
 from __future__ import annotations
 
 import json
+import re
 import time
 from pathlib import Path
 from typing import Optional
@@ -38,6 +39,10 @@ def save_result(experiment: str, split: str, seed: int, metrics: dict, config: d
 
 def load_results(experiment: Optional[str] = None, split: Optional[str] = None,
                  root: Path = RESULTS_DIR) -> list[dict]:
-    """All saved runs, optionally filtered by experiment and/or split."""
+    """All saved runs, optionally filtered by experiment and/or split.
+
+    Only run files named seed<k>.json are read; sidecars next to them (for example A's
+    seed<k>_retrieval.json) are not runs and are skipped."""
     pattern = f"{experiment or '*'}/{split or '*'}/seed*.json"
-    return [json.loads(p.read_text()) for p in sorted(root.glob(pattern))]
+    return [json.loads(p.read_text()) for p in sorted(root.glob(pattern))
+            if re.fullmatch(r"seed\d+\.json", p.name)]

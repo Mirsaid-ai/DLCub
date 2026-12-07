@@ -1,0 +1,40 @@
+% Owner B floats. Paths assume the main .tex file lives in report/ (adjust if the editor moves it).
+% Labels: tab:b-selected, tab:b-ablations, fig:b-learning-curves, fig:b-ablations.
+\begin{table}[t]
+\caption{Validation-selected settings for the description models. Best epochs are seeds 0/1/2;
+the final runs train for their median. LR: learning rate; Input: image-feature normalization (PCA: the fixed whitened PCA target of MSE); WD: weight decay. The linear-head rows are
+the ablation (d) control, run on test as well.}
+\label{tab:b-selected}
+\centering\small
+\input{../results/tables/b_selected.tex}
+\end{table}
+
+\begin{table}[t]
+\caption{Ablations (a) and (d) on the 50 validation classes: per-class top-1 accuracy (\%), mean
+$\pm$ sample SD over seeds 0, 1, 2. Unseen: 50-way, chance 2\%. Seen: 1,173 held-out images of the
+100 training classes, 100-way, chance 1\%; the two are different tasks. MSE uses the fixed whitened
+PCA target as its image map. PCA+CCA is the selected description model.}
+\label{tab:b-ablations}
+\centering\small\setlength{\tabcolsep}{3pt}
+\input{../results/tables/b_ablations.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../results/figures/b_learning_curves.pdf}
+\caption{Learning curves of the selected description models on the validation classes, mean and
+sample SD over seeds 0, 1, 2, plotted up to the shortest run. Left: zero-shot accuracy per epoch;
+the dot marks the median best epoch, which sets the training length of the final runs. Right:
+training loss relative to epoch 1, since the InfoNCE and MSE losses are on different scales.}
+\label{fig:b-learning-curves}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../results/figures/b_ablations.pdf}
+\caption{Ablations (a) and (d), every seed: zero-shot accuracy on the 50 unseen validation classes
+(left) and on held-out images of the 100 seen training classes (right). Small dots are seeds 0, 1, 2;
+diamonds are means. The dashed line is description PCA+CCA. The two panels are different tasks
+(50-way vs 100-way) and should not be compared with each other.}
+\label{fig:b-ablations}
+\end{figure}

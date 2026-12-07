@@ -5,10 +5,11 @@
 \hline
 Experiment & $n$ & Acc & P@50 & R@1 & R@5 & R@10 & Params \\
 \hline
-InfoNCE BoW (full data) & 3 & $51.26 \pm 2.03$ & Pending & Pending & Pending & Pending & 1,461,249 \\
-InfoNCE LSTM (full data) & 3 & $52.35 \pm 2.43$ & Pending & Pending & Pending & Pending & 2,874,369 \\
-PCA+CCA (attr) & 1 & 54.83 & Pending & N/A & N/A & N/A & 0 \\
-PCA+CCA (desc) & 1 & 59.20 & Pending & Pending & Pending & Pending & 0 \\
+InfoNCE BoW (full data) & 3 & $51.26 \pm 2.03$ & $44.59 \pm 0.61$ & $0.96 \pm 0.04$ & $4.05 \pm 0.22$ & $7.40 \pm 0.51$ & 1,461,249 \\
+InfoNCE LSTM (full data) & 3 & $52.35 \pm 2.43$ & $45.73 \pm 2.77$ & $1.11 \pm 0.23$ & $4.92 \pm 0.69$ & $8.86 \pm 0.86$ & 2,874,369 \\
+PCA+CCA (attr) & 1 & 54.83 & 47.44 & N/A & N/A & N/A & 0 \\
+PCA+CCA (desc) & 1 & 59.20 & 44.36 & 0.63 & 2.75 & 4.83 & 0 \\
 \hline
 \end{longtable}
+\noindent Retrieval source: temporary \texttt{compute\_retrieval.py}; verification against owner C's evaluator is pending.
 \endgroup

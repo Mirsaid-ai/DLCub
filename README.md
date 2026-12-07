@@ -25,7 +25,7 @@ python -m pytest -q tests
 | `zsl/models.py` | image head, LSTM, bag-of-words, attribute MLP, `NeuralZSL` wrapper | B | done, tested |
 | `zsl/losses.py` | InfoNCE, multi-positive InfoNCE, MSE, class-level contrastive | B | done, tested |
 | `zsl/train.py` | `TrainConfig` + `fit()` for all four methods, early stopping, seeds | B | done, tested |
-| `zsl/metrics.py` | prototypes, per-class top-1, P@50, R@1/5/10, chance | C | stub |
+| `zsl/metrics.py` | prototypes, per-class top-1, P@50, R@1/5/10, chance | C | implemented |
 | `zsl/api.py` | the `ZSLModel` contract every method implements | all | done |
 | `zsl/results.py` | results JSON schema: `save_result` / `load_results` | all | done |
 | `zsl/predictions.py` | cosine predictions and pickle-free per-image archives | A | implemented and tested |
@@ -57,3 +57,96 @@ the temporary-accuracy transition to C, and report integration.
 [Technical decisions](docs/decisions.md) record the choices that affect other owners.
 [Validation results](results/a_validation_summary.md) contain the 36-run one-factor ablation,
 epoch-cap counts and the prototype audit. These are development results; test evaluation is pending.
+
+## Role B description models (validation)
+
+Everything here uses the 50 validation classes only. B's tables, figures and report numbers are
+generated from the saved runs, so they can be rebuilt without retraining (needs the downloaded data
+and the embedding cache that the runs below write to `data/cache/validation_embeddings/`):
+
+```bash
+python scripts/make_b_figures.py
+```
+
+| Output | What it shows |
+| --- | --- |
+| `results/tables/b_selected.tex` | selected settings, validation best epochs, test epochs (report appendix) |
+| `results/tables/b_ablations.tex` | ablations (a) and (d), seen and unseen accuracy (report, Ablations section) |
+| `results/figures/b_learning_curves.{pdf,png}` | accuracy and training loss per epoch, selected models |
+| `results/figures/b_ablations.{pdf,png}` | every seed of every B variant |
+| `results/b_ablation_summary.md` | the same numbers with interpretation and embedding diagnostics |
+| `report/b_numbers.tex` | LaTeX macros for every number in B's report sections |
+
+To retrain, run these in order. Each run is CPU-only and seeded, and records its thread count in
+`extra.threads`; with the same seed, results match exactly only on the same thread count, so the
+thread settings below are the ones used. Shards of one command can run in parallel.
+
+```bash
+# 1. Tuning grid: 28 settings x seeds 0, 1 (56 runs) -> results/b_tune_*/ and results/b_tuning_summary.md
+python scripts/tune_b.py --shard 0/3 --threads 3
+python scripts/tune_b.py --shard 1/3 --threads 3
+python scripts/tune_b.py --shard 2/3 --threads 3
+python scripts/tune_b.py --summary
+# 2. Pick the best setting per model -> results/b_selected.json
+python scripts/b_runs.py select
+# 3. Confirm with seeds 0, 1, 2 (shard 0 = InfoNCE+LSTM, 1 = InfoNCE+BoW, 2 = MSE+LSTM)
+python scripts/b_runs.py confirm --shard 0/3 --threads 5
+python scripts/b_runs.py confirm --shard 1/3 --threads 1
+python scripts/b_runs.py confirm --shard 2/3 --threads 5
+# 4. Ablation (a) multi-positive and ablation (d) linear image heads, seeds 0, 1, 2
+python scripts/b_runs.py ablation-a --threads 5
+python scripts/b_runs.py ablation-d --threads 5
+# 5. Store test-stage epoch counts (median best epoch) for all five test models in b_selected.json
+python scripts/b_runs.py record
+# 6. Tables, figures and report numbers
+python scripts/make_b_figures.py
+```
+
+A run is skipped when its result JSON already exists with the same configuration, so in a clone that
+already contains `results/`, delete B's validation folders first to retrain them
+(`results/b_tune_*`, `results/b_ablation_*`, and the `val/` folders of `results/infonce_lstm`,
+`results/infonce_bow` and `results/mse_lstm`). The final test runs of these models are C's
+`scripts.run_final` (below), which reads `results/b_selected.json`.
+
+## Role C attribute validation
+
+From the repository root, run `python -m scripts.run_attr` for seeds 0, 1, and 2,
+or pass `--seeds 0` to run one seed. The runner uses the shared training defaults
+with class-level contrastive loss and evaluates the 50 validation species. It
+writes one metrics JSON and one per-image prediction archive per seed under
+`results/attr_mlp/val/`. Caption-to-image recall is N/A for the attribute model.
+
+## Final evaluation runner
+
+Run `python -m scripts.run_final` for a validation rehearsal with BoW + InfoNCE
+and the attribute MLP, seed 0. Add `--models all` to include both PCA+CCA models
+and every description configuration in `results/b_selected.json`. Rehearsals
+write to `data/cache/final_dry_run/` by default. Use `--output-root` to choose a
+fresh destination for a repeat run.
+
+## Reproduce the final report
+
+The official attribute PCA width is **99**. The runner sets this on the model
+as `n_other_pca`. The description baseline keeps 128 text PCA directions.
+The test command refits on the 150 train-plus-validation species, uses fixed
+neural epoch counts, and scores the 50 test species after fitting.
+
+```bash
+python -m scripts.run_attr --output-root data/cache/attr_replay
+python -m scripts.replay_validation --output-root data/cache/validation_reproduced
+python -m scripts.run_final --split test --attribute-pca 99 --output-root results_reproduced
+python -m scripts.final_report --validation-root data/cache/validation_reproduced --test-root results_reproduced
+```
+
+The report sources use the released metrics and figures in `results/`, so a
+PDF rebuild needs TeX and BibTeX but can reuse those outputs:
+
+```bash
+python scripts/build_report.py
+```
+
+The final refit reads the committed attribute validation results to choose its
+fixed epoch count. The retrieval figure uses the description PCA+CCA embedding
+archive retained by the final runner and the downloaded CUB photos and Reed
+descriptions. Metrics and per-photo predictions are the compact results shared
+with the report. Existing final runs are protected from overwrites.

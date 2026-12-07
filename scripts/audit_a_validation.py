@@ -15,7 +15,8 @@ from scripts.run_cca import _tmp_accuracy, summarize
 from scripts.validation_artifacts import collect_embeddings, save_embeddings
 from zsl import cca, data
 from zsl.predictions import load_predictions, save_predictions
-from zsl.results import RESULTS_DIR, load_results, save_result
+from zsl.results import RESULTS_DIR, save_result
+from scripts.a_result_io import load_run_records as load_results
 from zsl.text import Vocab
 
 

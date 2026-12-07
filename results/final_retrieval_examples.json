@@ -1,0 +1,24 @@
+[
+  {
+    "query_image": "004.Groove_billed_Ani/Groove_Billed_Ani_0005_1750.jpg",
+    "caption": "large black bird with long tail feathers and a thick stout black beak.",
+    "rank": 1,
+    "retrieved_images": [
+      "004.Groove_billed_Ani/Groove_Billed_Ani_0005_1750.jpg",
+      "004.Groove_billed_Ani/Groove_Billed_Ani_0091_1728.jpg",
+      "026.Bronzed_Cowbird/Bronzed_Cowbird_0040_24134.jpg",
+      "049.Boat_tailed_Grackle/Boat_Tailed_Grackle_0085_33384.jpg"
+    ]
+  },
+  {
+    "query_image": "004.Groove_billed_Ani/Groove_Billed_Ani_0002_1670.jpg",
+    "caption": "a large bird has a stumpy bill, large tufts of black feathers on its breast, and a black crown.",
+    "rank": 1035,
+    "retrieved_images": [
+      "004.Groove_billed_Ani/Groove_Billed_Ani_0005_1750.jpg",
+      "087.Mallard/Mallard_0033_76565.jpg",
+      "049.Boat_tailed_Grackle/Boat_Tailed_Grackle_0012_33998.jpg",
+      "191.Red_headed_Woodpecker/Red_Headed_Woodpecker_0011_182803.jpg"
+    ]
+  }
+]

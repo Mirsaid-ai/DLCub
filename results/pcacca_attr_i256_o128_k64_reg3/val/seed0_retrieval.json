@@ -1,0 +1,21 @@
+{
+  "acc": 0.5483011834635111,
+  "p50": 0.47440000000000004,
+  "r1": null,
+  "r5": null,
+  "r10": null,
+  "chance_acc": 0.02,
+  "chance_p50": 0.02,
+  "chance_r1": null,
+  "chance_r5": null,
+  "chance_r10": null,
+  "n_images": 2355,
+  "n_classes": 50,
+  "smallest_class": 32,
+  "p50_ceiling": 0.64,
+  "mean_p50_ceiling": 0.9364,
+  "source": "scripts/compute_retrieval.py",
+  "experiment": "pcacca_attr_i256_o128_k64_reg3",
+  "split": "val",
+  "seed": 0
+}

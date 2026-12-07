@@ -1,0 +1,191 @@
+{
+  "experiment": "b_ablation_a_multipos_lstm",
+  "split": "val",
+  "seed": 2,
+  "metrics": {
+    "acc": 0.5280116725062696,
+    "p50": null,
+    "r1": null,
+    "r5": null,
+    "r10": null
+  },
+  "config": {
+    "method": "multipos",
+    "text": "lstm",
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "batch_size": 256,
+    "max_epochs": 100,
+    "patience": 5,
+    "epochs": null,
+    "img_hidden": 512,
+    "img_input": "l2",
+    "tau_init": 0.07,
+    "learn_tau": true,
+    "emb_dim": 128,
+    "lstm_hidden": 512,
+    "desc_per_image": 10,
+    "image_fraction": 1.0
+  },
+  "num_trainable": 2874369,
+  "best_epoch": 14,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 5.259117155874196,
+      "tau": 0.06992780417203903,
+      "score": 0.2276344305421898,
+      "seconds": 8.08
+    },
+    {
+      "epoch": 2,
+      "loss": 4.752547973472988,
+      "tau": 0.06994225829839706,
+      "score": 0.34901571954877864,
+      "seconds": 7.68
+    },
+    {
+      "epoch": 3,
+      "loss": 4.5408691272792385,
+      "tau": 0.06999402493238449,
+      "score": 0.3972683270388822,
+      "seconds": 8.77
+    },
+    {
+      "epoch": 4,
+      "loss": 4.479844760509412,
+      "tau": 0.07002174854278564,
+      "score": 0.40818218608437157,
+      "seconds": 8.28
+    },
+    {
+      "epoch": 5,
+      "loss": 4.410477265050086,
+      "tau": 0.07002253830432892,
+      "score": 0.42724192492346114,
+      "seconds": 7.82
+    },
+    {
+      "epoch": 6,
+      "loss": 4.303745180938863,
+      "tau": 0.06999801099300385,
+      "score": 0.44959330078958026,
+      "seconds": 9.09
+    },
+    {
+      "epoch": 7,
+      "loss": 4.271105280737834,
+      "tau": 0.0700097605586052,
+      "score": 0.4485110148235477,
+      "seconds": 8.13
+    },
+    {
+      "epoch": 8,
+      "loss": 4.244409880705054,
+      "tau": 0.07000687718391418,
+      "score": 0.4425562264050323,
+      "seconds": 9.03
+    },
+    {
+      "epoch": 9,
+      "loss": 4.184644002804904,
+      "tau": 0.06999240815639496,
+      "score": 0.44735017716608394,
+      "seconds": 8.28
+    },
+    {
+      "epoch": 10,
+      "loss": 4.14899033051965,
+      "tau": 0.06996315717697144,
+      "score": 0.4597127661733387,
+      "seconds": 8.77
+    },
+    {
+      "epoch": 11,
+      "loss": 4.135797373947312,
+      "tau": 0.06994079053401947,
+      "score": 0.4637668608599405,
+      "seconds": 9.27
+    },
+    {
+      "epoch": 12,
+      "loss": 4.079836828360807,
+      "tau": 0.0698694959282875,
+      "score": 0.5098776917420967,
+      "seconds": 8.03
+    },
+    {
+      "epoch": 13,
+      "loss": 4.070782372922098,
+      "tau": 0.06980354338884354,
+      "score": 0.5149375205063667,
+      "seconds": 6.38
+    },
+    {
+      "epoch": 14,
+      "loss": 4.027837582823065,
+      "tau": 0.0697394460439682,
+      "score": 0.5280116725062696,
+      "seconds": 9.04
+    },
+    {
+      "epoch": 15,
+      "loss": 4.011175441417427,
+      "tau": 0.06963691860437393,
+      "score": 0.5213590067569867,
+      "seconds": 9.26
+    },
+    {
+      "epoch": 16,
+      "loss": 3.9764295244967363,
+      "tau": 0.0695628747344017,
+      "score": 0.5128338621961929,
+      "seconds": 8.08
+    },
+    {
+      "epoch": 17,
+      "loss": 3.930628616320027,
+      "tau": 0.06945964694023132,
+      "score": 0.5278757593504553,
+      "seconds": 8.11
+    },
+    {
+      "epoch": 18,
+      "loss": 3.953698582367307,
+      "tau": 0.06936046481132507,
+      "score": 0.515972873286118,
+      "seconds": 8.08
+    },
+    {
+      "epoch": 19,
+      "loss": 3.906109480287916,
+      "tau": 0.0692397728562355,
+      "score": 0.5021057106578922,
+      "seconds": 7.67
+    }
+  ],
+  "extra": {
+    "role": "B",
+    "step": "ablation-a",
+    "metrics_scope": "temporary_per_class_top1_only",
+    "test_evaluated": false,
+    "seen_acc": 0.5282591134355841,
+    "seen_images": 1173,
+    "seen_classes": 100,
+    "chance_acc": 0.02,
+    "chance_seen_acc": 0.01,
+    "pending_metrics": [
+      "p50",
+      "r1",
+      "r5",
+      "r10"
+    ],
+    "embeddings_file": "data/cache/validation_embeddings/b_ablation_a_multipos_lstm/val/seed2.npz",
+    "checkpoint_file": "checkpoints/b_ablation_a_multipos_lstm/val/seed2.pt",
+    "predictions_file": "seed2_predictions.npz",
+    "fit_seconds": 176.0,
+    "device": "cpu",
+    "threads": 5
+  },
+  "saved_at": "2026-12-04 23:35:43"
+}

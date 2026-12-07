@@ -1,0 +1,157 @@
+{
+  "experiment": "b_tune_mse_lstm_lr0p001_wd0p1",
+  "split": "val",
+  "seed": 0,
+  "metrics": {
+    "acc": 0.55847875188811,
+    "p50": null,
+    "r1": null,
+    "r5": null,
+    "r10": null
+  },
+  "config": {
+    "method": "mse",
+    "text": "lstm",
+    "lr": 0.001,
+    "weight_decay": 0.1,
+    "batch_size": 256,
+    "max_epochs": 100,
+    "patience": 5,
+    "epochs": null,
+    "img_hidden": 512,
+    "img_input": "l2",
+    "tau_init": 0.07,
+    "learn_tau": true,
+    "emb_dim": 128,
+    "lstm_hidden": 512,
+    "desc_per_image": 10,
+    "image_fraction": 1.0
+  },
+  "num_trainable": 1693952,
+  "best_epoch": 11,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.9996056881725712,
+      "tau": null,
+      "score": 0.2866720406026729,
+      "seconds": 10.23
+    },
+    {
+      "epoch": 2,
+      "loss": 0.9947222242807642,
+      "tau": null,
+      "score": 0.37165396600067724,
+      "seconds": 10.37
+    },
+    {
+      "epoch": 3,
+      "loss": 0.9908339164957803,
+      "tau": null,
+      "score": 0.4207755327661418,
+      "seconds": 13.37
+    },
+    {
+      "epoch": 4,
+      "loss": 0.9883426318063172,
+      "tau": null,
+      "score": 0.45548869431566674,
+      "seconds": 12.6
+    },
+    {
+      "epoch": 5,
+      "loss": 0.9871321001087336,
+      "tau": null,
+      "score": 0.4864014491140616,
+      "seconds": 13.02
+    },
+    {
+      "epoch": 6,
+      "loss": 0.9853961137394761,
+      "tau": null,
+      "score": 0.49877016012128705,
+      "seconds": 10.48
+    },
+    {
+      "epoch": 7,
+      "loss": 0.9843312259533719,
+      "tau": null,
+      "score": 0.5106499591363236,
+      "seconds": 9.92
+    },
+    {
+      "epoch": 8,
+      "loss": 0.9823109096843909,
+      "tau": null,
+      "score": 0.5102650202752189,
+      "seconds": 9.86
+    },
+    {
+      "epoch": 9,
+      "loss": 0.9817644719467017,
+      "tau": null,
+      "score": 0.5166029404422688,
+      "seconds": 10.09
+    },
+    {
+      "epoch": 10,
+      "loss": 0.9804757297774266,
+      "tau": null,
+      "score": 0.5276394428059915,
+      "seconds": 9.99
+    },
+    {
+      "epoch": 11,
+      "loss": 0.9787285661555412,
+      "tau": null,
+      "score": 0.55847875188811,
+      "seconds": 9.83
+    },
+    {
+      "epoch": 12,
+      "loss": 0.9783755957142235,
+      "tau": null,
+      "score": 0.5424238552260282,
+      "seconds": 9.71
+    },
+    {
+      "epoch": 13,
+      "loss": 0.9771008180182622,
+      "tau": null,
+      "score": 0.5559565975926865,
+      "seconds": 9.7
+    },
+    {
+      "epoch": 14,
+      "loss": 0.9758387653435204,
+      "tau": null,
+      "score": 0.5516449825487043,
+      "seconds": 9.83
+    },
+    {
+      "epoch": 15,
+      "loss": 0.975949120947474,
+      "tau": null,
+      "score": 0.5510295521231439,
+      "seconds": 9.08
+    },
+    {
+      "epoch": 16,
+      "loss": 0.9754596900960224,
+      "tau": null,
+      "score": 0.5538322898508056,
+      "seconds": 9.35
+    }
+  ],
+  "extra": {
+    "role": "B",
+    "step": "tuning",
+    "metrics_scope": "temporary_per_class_top1_only",
+    "test_evaluated": false,
+    "fit_seconds": 170.6,
+    "device": "cpu",
+    "threads": 3,
+    "chance_acc": 0.02
+  },
+  "saved_at": "2026-12-04 21:33:48"
+}

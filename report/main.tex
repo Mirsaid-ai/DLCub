@@ -1,0 +1,192 @@
+\documentclass{article}
+\usepackage{../iclr2024/iclr2024_conference,times}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\input{b_numbers}
+\input{../results/tables/final_numbers}
+\title{CLIP-like Zero-Shot Bird Recognition on CUB}
+\author{Lang Peng \And Mir Ravilov \And Yuanzhao Yang}
+\iclrfinalcopy
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We compare linear and neural methods for recognizing unseen bird species by aligning
+frozen image features with descriptions or class attributes. We select settings on 50
+validation species, refit on 150 species, and evaluate on 50 held-out test species. The
+highest test top-1 score is \finalBestName{} at \finalBestAcc\%. Description and attribute
+PCA+CCA achieve \finalDescAcc\% and \finalAttrAcc\%, respectively, and make
+partly complementary errors. We also report class and exact-image retrieval and study
+how encoder design, positive pairs, and training data affect transfer.
+\end{abstract}
+
+\section{Introduction}
+Zero-shot classification replaces a learned classifier for known species with a
+similarity search over species described at inference time. We compare two sources
+of species information on CUB-200-2011 and ask how alignment, text encoding, and
+training data affect recognition and retrieval. We keep the ResNet-101 image features
+fixed throughout. Comparing descriptions and attributes with the same PCA+CCA
+objective lets us study where the two modalities make different mistakes.
+
+\section{Related work}
+\input{b_related_work}
+\paragraph{Descriptions and class attributes.}
+\citet{reed2016descriptions} learn to score images against human-written descriptions
+of birds and recognize unseen classes by aggregating those descriptions. Attributes
+provide a fixed vocabulary of visual properties, such as wing color, with one vector
+per species. They can act as class descriptions even when the system has never seen a
+training photo of the species \citep{xian2018evaluation}. Free text can express
+combinations of details and also acts as a query for a particular photograph.
+\input{a_related_work}
+
+\section{Method}
+\input{a_methods}
+\input{b_methods}
+\paragraph{Attribute MLP.}
+A two-layer MLP maps the 312 annotator fractions to a 256-dimensional class
+embedding. For each training image, we compute temperature-scaled cosine similarities
+to the attribute embeddings of all fit species, then apply cross-entropy using the
+image's species. At inference we encode the attribute vector of each candidate species
+to obtain its prototype. No caption query is defined for this model.
+
+\section{Experiments and results}
+We measure top-1 by averaging the accuracy of each evaluation species, giving each
+species equal weight. For P@50 we retrieve the 50 closest photos to each species
+prototype and average the fraction belonging to the query species. Instance recall
+counts a caption as a hit only if its own photograph is in the first $K$ returned.
+Uniform chance is 2\% for class prediction and mean P@50 in either split. Random
+caption ranks give $K/2355$ on validation and $K/2967$ on test.
+\begin{table}[t]
+\caption{Held-out validation results (\%). Neural entries give the mean and sample SD
+over three seeds. Description validation runs were replayed to their saved best
+epochs before computing retrieval. Caption recall is N/A for attribute models.}
+\label{tab:main-val}
+\centering
+\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{../results/tables/final_val}}
+\end{table}
+\begin{table}[t]
+\caption{Final test results (\%). The two PCA+CCA fits are deterministic.
+Neural models report mean and sample SD over seeds 0, 1, and 2.}
+\label{tab:main-test}
+\centering
+\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{../results/tables/final_test}}
+\end{table}
+For final evaluation we refit on 7,057 images from the 150 training and validation
+species and rank the 2,967 test photos from 50 unseen species. Description PCA+CCA
+uses 128 image and 128 text directions, 64 canonical directions, and ridge 0.01.
+Attribute PCA+CCA uses 256 image and 99 attribute directions, 64 canonical
+directions, and ridge 3. Neural epochs were fixed from validation before
+scoring test, including seven for the attribute MLP. Tables~\ref{tab:main-val}
+and~\ref{tab:main-test} report both splits. The test top-1 leader is
+\finalBestName{} (\finalBestAcc\%). The attribute MLP leads class retrieval
+with \finalMlpP\% P@50. Standard InfoNCE with LSTM finds more exact photos
+at rank ten than MSE with LSTM (\finalLstmR\% versus \finalMseR\%), even
+though MSE gives higher top-1 accuracy than standard InfoNCE.
+
+\section{Ablations}
+\paragraph{(a) Same-species pairs and (d) image-head linearity.}
+Table~\ref{tab:b-ablations} compares seen and unseen validation accuracy. The
+multi-positive loss changes unseen-species accuracy by $\bMultiMinusInfoUnseen$ points
+($\bInfoLstmUnseen$ to $\bMultiLstmUnseen\%$); its seen-species change of
+$\bMultiMinusInfoSeen$ points is within seed noise (Section~\ref{sec:discussion}).
+Removing the hidden layer improves both encoders on unseen
+validation species. The final test table includes both linear controls.
+\paragraph{(b) Description and attribute errors.}
+We pair the two PCA+CCA predictions by filename to compare modalities while
+holding the alignment family fixed. \input{../results/tables/final_overlap}
+Figures~\ref{fig:final-confusion} and~\ref{fig:final-retrieval} show species
+confusions and exact-photo retrieval examples.
+\paragraph{(c) Text and image quantity.}
+Figure~\ref{fig:pca-and-data} shows the PCA sweep and caption-count ablation.
+Both encoders improve when moving from one to five training descriptions per
+image. The paired comparisons provide limited evidence of a change from five to
+ten descriptions at three seeds.
+\begin{figure}[t]
+\centering
+\includegraphics[width=.49\linewidth]{../results/figures/a_pca_validation.pdf}
+\includegraphics[width=.49\linewidth]{../results/figures/a_ablation_descriptions.pdf}
+\caption{Left, validation accuracy across image PCA dimensions. Right, accuracy
+as the number of available training captions changes.}
+\label{fig:pca-and-data}
+\end{figure}
+\begin{table}[t]
+\caption{Validation per-class top-1 (\%), mean $\pm$ sample SD. Unseen uses 50
+validation species. Seen uses held-out training photos ranked among 100 species.}
+\label{tab:b-ablations}
+\centering\small\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{../results/tables/b_ablations.tex}}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+\input{b_discussion}
+\input{a_discussion_d}
+Near-equal aggregate recognition can conceal many different per-image errors.
+Attributes describe species-level traits, while captions can refer to details of
+individual birds. We report retrieval separately because a correct species prediction
+does not imply the exact photograph will rank first. The assigned description
+prototypes include descriptions of all evaluation images of each species. A
+validation-only audit excluding each query's own descriptions reduced description
+PCA+CCA accuracy from 59.20\% to 58.17\%, which quantifies the effect of that
+prototype convention for this model. Our comparisons use one fixed image backbone
+and three neural seeds, so small differences should be interpreted cautiously.
+
+\clearpage
+\typeout{DLFINAL-BODY-PAGES: \number\numexpr\value{page}-1\relax}
+\bibliographystyle{../iclr2024/iclr2024_conference}
+\bibliography{a_references,b_references}
+
+\clearpage
+\appendix
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\makeatother
+\section{Retrieval and species confusions}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.96\linewidth]{../results/figures/final_retrieval.pdf}
+\caption{Two test caption queries for description PCA+CCA. The source is shown
+beside the four highest-ranked photos. The outlined match is the source photo.}
+\label{fig:final-retrieval}
+\end{figure}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.96\linewidth]{../results/figures/final_confusion.pdf}
+\caption{PCA+CCA confusion for six species involved in the most frequent errors
+across the two models. Each value divides by all test photos of its true species,
+including photos predicted as a species outside the panel.}
+\label{fig:final-confusion}
+\end{figure}
+
+\clearpage
+\section{Results by metric}
+\input{../results/tables/final_acc}
+\input{../results/tables/final_p50}
+\input{../results/tables/final_r1}
+\input{../results/tables/final_r5}
+\input{../results/tables/final_r10}
+
+\clearpage
+\section{Additional validation diagnostics}
+\begin{table}[!ht]
+\caption{Validation-selected description-model settings and best epochs by seed.}
+\label{tab:b-selected}
+\centering\small
+\resizebox{\linewidth}{!}{\input{../results/tables/b_selected.tex}}
+\end{table}
+\input{a_validation_discussion}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.72\linewidth]{../results/figures/a_ablation_images.pdf}
+\caption{Accuracy versus training image fraction on validation.}
+\end{figure}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.90\linewidth]{../results/figures/b_learning_curves.pdf}
+\caption{Validation accuracy and relative training loss for the selected description models.}
+\end{figure}
+\end{document}

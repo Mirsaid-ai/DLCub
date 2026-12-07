@@ -1,0 +1,115 @@
+{
+  "experiment": "attr_mlp",
+  "split": "val",
+  "seed": 2,
+  "metrics": {
+    "acc": 0.5189697526332175,
+    "p50": 0.4428,
+    "chance_acc": 0.02,
+    "chance_p50": 0.02,
+    "r1": null,
+    "chance_r1": null,
+    "r5": null,
+    "chance_r5": null,
+    "r10": null,
+    "chance_r10": null
+  },
+  "config": {
+    "method": "class",
+    "text": "lstm",
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "batch_size": 256,
+    "max_epochs": 100,
+    "patience": 5,
+    "epochs": null,
+    "img_hidden": 512,
+    "img_input": "l2",
+    "tau_init": 0.07,
+    "learn_tau": true,
+    "emb_dim": 128,
+    "lstm_hidden": 512,
+    "desc_per_image": 10,
+    "image_fraction": 1.0
+  },
+  "num_trainable": 1472001,
+  "best_epoch": 4,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 3.7864737807817024,
+      "tau": 0.0700550302863121,
+      "score": 0.32715039452495176,
+      "seconds": 0.07
+    },
+    {
+      "epoch": 2,
+      "loss": 1.9871209519612236,
+      "tau": 0.06912162154912949,
+      "score": 0.45588493149154624,
+      "seconds": 0.1
+    },
+    {
+      "epoch": 3,
+      "loss": 1.3346446882862073,
+      "tau": 0.06807370483875275,
+      "score": 0.49076302478893474,
+      "seconds": 0.07
+    },
+    {
+      "epoch": 4,
+      "loss": 0.9719517077856092,
+      "tau": 0.06690949946641922,
+      "score": 0.5189697526332175,
+      "seconds": 0.07
+    },
+    {
+      "epoch": 5,
+      "loss": 0.7057410107425607,
+      "tau": 0.06566634029150009,
+      "score": 0.5121358750026093,
+      "seconds": 0.07
+    },
+    {
+      "epoch": 6,
+      "loss": 0.5089141571460912,
+      "tau": 0.06440349668264389,
+      "score": 0.5086359143411636,
+      "seconds": 0.07
+    },
+    {
+      "epoch": 7,
+      "loss": 0.38902055533933216,
+      "tau": 0.0631834864616394,
+      "score": 0.48402484834481563,
+      "seconds": 0.07
+    },
+    {
+      "epoch": 8,
+      "loss": 0.2773177295302087,
+      "tau": 0.062028657644987106,
+      "score": 0.48929193521792164,
+      "seconds": 0.07
+    },
+    {
+      "epoch": 9,
+      "loss": 0.17978525042267668,
+      "tau": 0.061021484434604645,
+      "score": 0.4608147916835024,
+      "seconds": 0.07
+    }
+  ],
+  "extra": {
+    "role": "C",
+    "attributes": "original_att / 100",
+    "device": "cpu",
+    "threads": 3,
+    "not_applicable_metrics": [
+      "r1",
+      "r5",
+      "r10"
+    ],
+    "predictions_file": "seed2_predictions.npz"
+  },
+  "saved_at": "2026-12-06 18:55:07"
+}
