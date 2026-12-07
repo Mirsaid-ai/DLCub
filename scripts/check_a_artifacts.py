@@ -14,7 +14,8 @@ from scripts.run_cca import _tmp_accuracy
 from scripts.validation_artifacts import ROOT
 from zsl.data import load_stage
 from zsl.predictions import load_predictions
-from zsl.results import RESULTS_DIR, load_results
+from zsl.results import RESULTS_DIR
+from scripts.a_result_io import load_run_records as load_results
 from zsl.train import TrainConfig, build_model, subsample_images
 
 

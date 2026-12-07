@@ -1,0 +1,14 @@
+{
+  "status": "failed",
+  "bibliography_entries": 15,
+  "duplicate_bibliography_keys": {},
+  "missing_citation_keys_in_sources": [],
+  "total_pages": null,
+  "body_pages": null,
+  "body_page_limit": 9,
+  "remaining_body_pages": null,
+  "unresolved_references": null,
+  "engine": "Tectonic (automatic TeX/BibTeX reruns)",
+  "return_code": 1,
+  "error": "Compilation failed; see report/main.build.log"
+}

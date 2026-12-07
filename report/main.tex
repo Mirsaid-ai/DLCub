@@ -1,0 +1,54 @@
+\documentclass{article}
+\usepackage{../iclr2024/iclr2024_conference,times}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable}
+\usepackage{hyperref}
+\usepackage{url}
+
+% B's early method and related-work sections use these generated macros.
+\input{b_numbers}
+\title{CLIP-like Zero-Shot Bird Recognition on CUB}
+% TODO (Lang Peng): fill in author names
+\author{TODO: author names}
+\iclrfinalcopy
+
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{TODO (owner C): abstract after the final results are available.}
+\end{abstract}
+
+\section{Introduction}
+\textbf{TODO (owner C): research questions and contributions.}
+
+\section{Related work}
+\input{b_related_work}
+\textbf{TODO (owner C): literature-review item (ii).}
+\input{a_related_work}
+
+\section{Method}
+\input{a_methods}
+\input{b_methods}
+\textbf{TODO (owner C): attribute model and shared evaluation metrics.}
+
+\section{Experiments and results}
+Validation per-class top-1 and retrieval values are percentages. Repeated runs
+report mean and sample standard deviation. The neural rows use B's selected
+settings; A's ablation (c) uses the fixed settings described above.
+\input{../results/tables/main_val}
+\textbf{TODO (owner C): final test results and B's remaining retrieval columns.}
+
+\section{Ablations}
+\input{b_figures}
+\textbf{TODO (owner C): ablation (b), prediction overlap and examples.}
+
+\section{Discussion}
+\input{a_validation_discussion}
+\input{a_discussion_d}
+\input{b_discussion}
+
+% Flush body floats before recording the body-page count and starting references.
+\clearpage
+\typeout{DLFINAL-BODY-PAGES: \number\numexpr\value{page}-1\relax}
+\bibliographystyle{../iclr2024/iclr2024_conference}
+\bibliography{a_references,b_references}
+\end{document}
