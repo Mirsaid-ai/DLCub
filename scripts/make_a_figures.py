@@ -1,6 +1,7 @@
 """Generate owner A's validation figures, cap audit and discussion from result JSON."""
 from __future__ import annotations
 
+import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
@@ -14,22 +15,25 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.make_tables import aggregate
 from scripts.sweep_ablation_c import build_runs
-from zsl.results import RESULTS_DIR, load_results
+from zsl.results import RESULTS_DIR
+from scripts.a_result_io import load_run_records as load_results
+from scripts.paired_stats import c_interpretation
 
 COLORS = {"lstm": "#20639B", "bow": "#C56628", "desc": "#20639B", "attr": "#C56628"}
 
 
-def finish(fig, name):
+def finish(fig, name, save=True):
     folder = RESULTS_DIR / "figures"
     folder.mkdir(exist_ok=True)
     fig.tight_layout()
-    fig.savefig(folder / f"{name}.png", dpi=180)
-    fig.savefig(folder / f"{name}.pdf")
+    if save:
+        fig.savefig(folder / f"{name}.png", dpi=180)
+        fig.savefig(folder / f"{name}.pdf", metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
 
 
-def main():
-    rows = load_results(split="val")
+def main(*, render_figures=True):
+    rows = load_results(split="val", include_retrieval=True)
     cca = [row for row in rows if row["experiment"].startswith("pcacca_")]
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
     for side in ("desc", "attr"):
@@ -50,7 +54,7 @@ def main():
                 title="Attribute control: extended ridge search")
     for axis in axes:
         axis.grid(alpha=0.2)
-    finish(fig, "a_pca_validation")
+    finish(fig, "a_pca_validation", render_figures)
 
     planned = {(name, seed) for name, seed, _ in build_runs(batch="main")}
     neural = [row for row in rows if (row["experiment"], row["seed"]) in planned]
@@ -83,7 +87,7 @@ def main():
                  title="Mean and sample SD across seeds 0, 1, 2")
         axis.grid(alpha=0.2)
         axis.legend()
-        finish(fig, figure)
+        finish(fig, figure, render_figures)
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.8), sharey=True)
     for axis, encoder in zip(axes, ("lstm", "bow")):
@@ -102,7 +106,7 @@ def main():
         axis.grid(alpha=0.2)
         axis.legend(fontsize=8)
     axes[0].set_ylabel("Validation per-class top-1 (%)")
-    finish(fig, "a_ablation_learning_curves")
+    finish(fig, "a_ablation_learning_curves", render_figures)
 
     cap = {"stage": "val", "runs": len(neural), "max_epochs": 100, "by_encoder": {}}
     for encoder in ("lstm", "bow"):
@@ -119,18 +123,50 @@ def main():
     full = {encoder: summaries[f"ablation_c_infonce_{encoder}_d10_f1"] for encoder in ("lstm", "bow")}
     five = {encoder: summaries[f"ablation_c_infonce_{encoder}_d5_f1"] for encoder in ("lstm", "bow")}
     quarter = {encoder: summaries[f"ablation_c_infonce_{encoder}_d10_f0p25"] for encoder in ("lstm", "bow")}
-    interpretation = [
+    paired = json.loads((RESULTS_DIR / "a_paired_stats.json").read_text())
+    interpretation = c_interpretation(paired) + [
         f"At ten descriptions and all training images, LSTM averages {100 * full['lstm']['acc_mean']:.2f}% "
         f"and BoW {100 * full['bow']['acc_mean']:.2f}% (LSTM minus BoW "
         f"{100 * (full['lstm']['acc_mean'] - full['bow']['acc_mean']):+.2f} percentage points).",
-        f"With five descriptions, the means are {100 * five['lstm']['acc_mean']:.2f}% and "
-        f"{100 * five['bow']['acc_mean']:.2f}%. More descriptions are not monotonically better: "
-        "both observed means decrease from five to ten.",
+        "Increasing descriptions from one to five improves the mean by "
+        + " and ".join(
+            f"{100 * (five[encoder]['acc_mean'] - summaries[f'ablation_c_infonce_{encoder}_d1_f1']['acc_mean']):.2f} "
+            f"points for {encoder.upper() if encoder == 'lstm' else 'BoW'}"
+            for encoder in ("lstm", "bow")) + ".",
         f"Increasing training images from 25% to 100% with ten descriptions improves LSTM by "
         f"{100 * (full['lstm']['acc_mean'] - quarter['lstm']['acc_mean']):.2f} points and BoW by "
-        f"{100 * (full['bow']['acc_mean'] - quarter['bow']['acc_mean']):.2f} points.",
-        "Both encoders benefit from more training images, and both peak at five descriptions per "
-        "image rather than ten. The seed-to-seed spread is of the same order as the LSTM-BoW gap."
+        f"{100 * (full['bow']['acc_mean'] - quarter['bow']['acc_mean']):.2f} points."
+    ]
+    selection = json.loads((RESULTS_DIR / "cca_val_selection.json").read_text())
+    retrieval = {side: json.loads((RESULTS_DIR / entry["experiment"] / "val" /
+                                   "seed0_retrieval.json").read_text())
+                 for side, entry in selection["selected"].items()}
+    desc, attr = retrieval["desc"], retrieval["attr"]
+    recall_means = [item["r1_mean"] for item in aggregate(rows)
+                    if item["r1_mean"] is not None]
+    retrieval_discussion = [
+        (r"\paragraph{Recognition and class-retrieval rankings.}",
+         f"Description PCA+CCA leads attribute PCA+CCA in recognition "
+         f"({100 * desc['acc']:.2f}% versus {100 * attr['acc']:.2f}%), "
+         f"but attribute PCA+CCA leads in P@50 "
+         f"({100 * attr['p50']:.2f}% versus {100 * desc['p50']:.2f}%). "
+         "Recognition compares candidate prototypes for each image; P@50 compares images for each "
+         "prototype. Their rankings can differ because they measure different ordering tasks."),
+        (r"\paragraph{Instance retrieval scale.}",
+         f"Across models and settings with cached text embeddings, mean R@1 ranges from "
+         f"{100 * min(recall_means):.2f}% to {100 * max(recall_means):.2f}%, "
+         f"above the random-ranking reference {100 * desc['chance_r1']:.4f}% "
+         f"(one image out of {desc['n_images']:,}). "
+         f"Each validation species has {desc['n_images'] / desc['n_classes']:.1f} images on average. "
+         "Descriptions often emphasize shared species features, which can explain why class recognition "
+         "is easier than identifying the exact source image. This is a possible explanation for the metric gap."),
+        (r"\paragraph{P@50 ceiling and metric provenance.}",
+         f"The smallest validation class contains {desc['smallest_class']} images, so its maximum P@50 "
+         f"is {100 * desc['p50_ceiling']:.0f}%. The class-averaged ceiling, computed as "
+         f"the mean of min(class size, 50)/50, is {100 * desc['mean_p50_ceiling']:.2f}%. "
+         "These retrieval values come from the temporary scripts/compute_retrieval.py evaluator on "
+         "saved validation embeddings. A synthetic cross-check will compare all five metrics with "
+         "owner C's evaluator once it is implemented.")
     ]
     lines = ["# Owner A validation results", "", "Generated from saved run JSON. No test evaluation.",
              "Accuracy is mean per-class top-1; error bars and +/- are sample SD over three seeds.",
@@ -142,6 +178,8 @@ def main():
         lines.append(f"| {cfg['text']} | {cfg['desc_per_image']} | {cfg['image_fraction']:g} | "
                      f"{100 * row['acc_mean']:.2f} +/- {100 * row['acc_std']:.2f} | {epochs} |")
     lines.extend(["", "## Ablation (c) interpretation", "", *interpretation,
+                  "", "## Retrieval interpretation", "",
+                  *[paragraph for _, paragraph in retrieval_discussion],
                   "", "## Epoch cap evidence", ""])
     for encoder, stats in cap["by_encoder"].items():
         lines.append(f"- {encoder}: best_epoch == 100 in {stats['best_epoch_equals_100']}/{stats['runs']} runs; "
@@ -161,7 +199,9 @@ def main():
                   f"{100 * audit['attribute_l2_acc']:.2f}%. The L2 input was not retuned.",
                   "", "## Scope and handoff", "",
                   "36 required one-factor runs are complete. The 36 optional interior grid points are not run.",
-                  "P@50 and R@1/5/10 remain pending owner C. Every neural run has a model checkpoint and "
+                  "P@50 and R@1/5/10 have been recovered for A's 38 cached runs with the temporary evaluator. "
+                  "Owner C's cross-check and B's local retrieval calculation remain pending. "
+                  "Every neural run has a model checkpoint and "
                   "normalized image/text embeddings, prototypes, labels, txt_img_idx and run metadata.",
                   ""])
     (RESULTS_DIR / "a_validation_summary.md").write_text("\n".join(lines), encoding="utf-8")
@@ -171,6 +211,8 @@ def main():
         "% Generated by scripts/make_a_figures.py from saved validation results.",
         r"\paragraph{Ablation (c): encoder and data amount.}",
         *[paragraph.replace("%", r"\%") for paragraph in interpretation],
+        *[part.replace("%", r"\%").replace("scripts/compute_retrieval.py", r"\texttt{compute\_retrieval.py}")
+          for pair in retrieval_discussion for part in pair],
         r"\paragraph{Validation leakage and prototype audit.}",
         "We intercepted the actual fitting inputs to the vocabulary, TF-IDF, image PCA, text PCA, "
         "and CCA routines. Each matched the training split exactly and covered the same 100 training "
@@ -190,15 +232,18 @@ def main():
         discussion.append(f"For {encoder.upper()}, {stats['best_epoch_equals_100']} of {stats['runs']} runs "
                           f"selected epoch 100, and {stats['stopped_at_cap']} reached the epoch cap.")
     discussion.extend(["We report the mean and sample standard deviation across three seeds. "
-                       "Retrieval metrics remain pending the shared evaluator.",
+                       "The paired comparisons above use the seed-level differences.",
                        r"\paragraph{Attribute representation control.}",
                        f"Using the configuration selected for the fraction input, annotator fractions gave "
                        f"{100 * audit['attribute_fraction_acc']:.2f}\\%, while class-normalized attributes "
                        f"gave {100 * audit['attribute_l2_acc']:.2f}\\%.", ""])
     (report / "a_validation_discussion.tex").write_text("\n".join(discussion), encoding="utf-8")
     print(json.dumps(cap, indent=2))
-    print("Generated PCA, two ablation axes, learning curves, summary and discussion.")
+    print("Generated validation summary and discussion; figures saved:", render_figures)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--text-only", action="store_true",
+                        help="Regenerate prose and audits without rewriting unchanged figures")
+    main(render_figures=not parser.parse_args().text_only)

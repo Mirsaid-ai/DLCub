@@ -25,7 +25,7 @@ python -m pytest -q tests
 | `zsl/models.py` | image head, LSTM, bag-of-words, attribute MLP, `NeuralZSL` wrapper | B | done, tested |
 | `zsl/losses.py` | InfoNCE, multi-positive InfoNCE, MSE, class-level contrastive | B | done, tested |
 | `zsl/train.py` | `TrainConfig` + `fit()` for all four methods, early stopping, seeds | B | done, tested |
-| `zsl/metrics.py` | prototypes, per-class top-1, P@50, R@1/5/10, chance | C | stub |
+| `zsl/metrics.py` | prototypes, per-class top-1, P@50, R@1/5/10, chance | C | implemented |
 | `zsl/api.py` | the `ZSLModel` contract every method implements | all | done |
 | `zsl/results.py` | results JSON schema: `save_result` / `load_results` | all | done |
 | `zsl/predictions.py` | cosine predictions and pickle-free per-image archives | A | implemented and tested |
@@ -57,3 +57,46 @@ the temporary-accuracy transition to C, and report integration.
 [Technical decisions](docs/decisions.md) record the choices that affect other owners.
 [Validation results](results/a_validation_summary.md) contain the 36-run one-factor ablation,
 epoch-cap counts and the prototype audit. These are development results; test evaluation is pending.
+
+## Role C attribute validation
+
+From the repository root, run `python -m scripts.run_attr` for seeds 0, 1, and 2,
+or pass `--seeds 0` to run one seed. The runner uses the shared training defaults
+with class-level contrastive loss and evaluates the 50 validation species. It
+writes one metrics JSON and one per-image prediction archive per seed under
+`results/attr_mlp/val/`. Caption-to-image recall is N/A for the attribute model.
+
+## Final evaluation runner
+
+Run `python -m scripts.run_final` for a validation rehearsal with BoW + InfoNCE
+and the attribute MLP, seed 0. Add `--models all` to include both PCA+CCA models
+and every description configuration in `results/b_selected.json`. Rehearsals
+write to `data/cache/final_dry_run/` by default. Use `--output-root` to choose a
+fresh destination for a repeat run.
+
+## Reproduce the final report
+
+The official attribute PCA width is **99**. The runner sets this on the model
+as `n_other_pca`. The description baseline keeps 128 text PCA directions.
+The test command refits on the 150 train-plus-validation species, uses fixed
+neural epoch counts, and scores the 50 test species after fitting.
+
+```bash
+python -m scripts.run_attr --output-root data/cache/attr_replay
+python -m scripts.replay_validation --output-root data/cache/validation_reproduced
+python -m scripts.run_final --split test --attribute-pca 99 --output-root results_reproduced
+python -m scripts.final_report --validation-root data/cache/validation_reproduced --test-root results_reproduced
+```
+
+The report sources use the released metrics and figures in `results/`, so a
+PDF rebuild needs TeX and BibTeX but can reuse those outputs:
+
+```bash
+python scripts/build_report.py
+```
+
+The final refit reads the committed attribute validation results to choose its
+fixed epoch count. The retrieval figure uses the description PCA+CCA embedding
+archive retained by the final runner and the downloaded CUB photos and Reed
+descriptions. Metrics and per-photo predictions are the compact results shared
+with the report. Existing final runs are protected from overwrites.

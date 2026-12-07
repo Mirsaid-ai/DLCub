@@ -1,0 +1,18 @@
+\begin{table}[!ht]
+\centering\small
+\caption{Validation and test R@1 (\%).}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Model & Validation & Test \\
+\midrule
+PCA+CCA (descriptions) & 0.63 & 0.59 \\
+PCA+CCA (attributes) & N/A & N/A \\
+InfoNCE + LSTM & $1.22 \pm 0.09$ & $1.11 \pm 0.09$ \\
+InfoNCE + BoW & $0.96 \pm 0.03$ & $0.87 \pm 0.09$ \\
+MSE + LSTM & $0.91 \pm 0.09$ & $0.85 \pm 0.03$ \\
+Attribute MLP & N/A & N/A \\
+InfoNCE + LSTM (linear) & $1.26 \pm 0.11$ & $1.08 \pm 0.04$ \\
+InfoNCE + BoW (linear) & $0.97 \pm 0.06$ & $0.80 \pm 0.02$ \\
+\bottomrule
+\end{tabular}
+\end{table}

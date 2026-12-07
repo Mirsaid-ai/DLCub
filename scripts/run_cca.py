@@ -20,7 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from zsl.cca import PCACCA  # noqa: E402
 from zsl.data import Raw, Stage, load_raw, load_stage  # noqa: E402
 from zsl.predictions import predict_classes, save_predictions  # noqa: E402
-from zsl.results import RESULTS_DIR, load_results, save_result  # noqa: E402
+from zsl.results import RESULTS_DIR, save_result  # noqa: E402
+from scripts.a_result_io import load_run_records as load_results
 from zsl.text import MAX_TOKENS, MIN_COUNT  # noqa: E402
 
 IMAGE_GRID = (32, 64, 128, 256)

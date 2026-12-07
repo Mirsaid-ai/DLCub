@@ -1,0 +1,14 @@
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & Top-1 & P@50 & R@1 & R@5 & R@10 & Params \\
+\midrule
+PCA+CCA (descriptions) & 54.12 & 42.00 & 0.59 & 2.29 & 4.20 & 0 \\
+PCA+CCA (attributes) & 53.83 & 46.44 & N/A & N/A & N/A & 0 \\
+InfoNCE + LSTM & $53.15 \pm 1.24$ & $47.01 \pm 0.37$ & $1.11 \pm 0.09$ & $4.62 \pm 0.20$ & $8.22 \pm 0.21$ & 2,930,049 \\
+InfoNCE + BoW & $50.22 \pm 1.44$ & $44.72 \pm 1.25$ & $0.87 \pm 0.09$ & $3.61 \pm 0.14$ & $6.47 \pm 0.31$ & 1,516,929 \\
+MSE + LSTM & $55.18 \pm 0.31$ & $37.36 \pm 1.26$ & $0.85 \pm 0.03$ & $3.53 \pm 0.10$ & $6.35 \pm 0.06$ & 1,749,632 \\
+Attribute MLP & $54.21 \pm 2.30$ & $54.79 \pm 0.41$ & N/A & N/A & N/A & 1,472,001 \\
+InfoNCE + LSTM (linear) & $55.86 \pm 1.10$ & $46.19 \pm 0.90$ & $1.08 \pm 0.04$ & $4.52 \pm 0.12$ & $8.17 \pm 0.14$ & 2,274,177 \\
+InfoNCE + BoW (linear) & $51.01 \pm 1.18$ & $41.91 \pm 0.69$ & $0.80 \pm 0.02$ & $3.53 \pm 0.10$ & $6.54 \pm 0.15$ & 861,057 \\
+\bottomrule
+\end{tabular}

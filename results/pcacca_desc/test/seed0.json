@@ -1,0 +1,44 @@
+{
+  "experiment": "pcacca_desc",
+  "split": "test",
+  "seed": 0,
+  "metrics": {
+    "acc": 0.5412447538074812,
+    "p50": 0.42,
+    "chance_acc": 0.02,
+    "chance_p50": 0.02,
+    "r1": 0.0058645096056622855,
+    "chance_r1": 0.0003370407819346141,
+    "r5": 0.022851365015166835,
+    "chance_r5": 0.0016852039096730705,
+    "r10": 0.041995281429052914,
+    "chance_r10": 0.003370407819346141
+  },
+  "config": {
+    "side": "desc",
+    "n_img_pca": 128,
+    "n_other_pca": 128,
+    "n_components": 64,
+    "reg": 0.01,
+    "selection_split": "val",
+    "split_files": "xlsa17_split1",
+    "attributes": "original_att / 100",
+    "text_pca": "centered",
+    "max_tokens": 30,
+    "min_count": 2,
+    "solver_seed": 0
+  },
+  "num_trainable": 0,
+  "best_epoch": null,
+  "history": [],
+  "extra": {
+    "effective_img_pca": 128,
+    "effective_other_pca": 128,
+    "effective_components": 64,
+    "fit_classes": 150,
+    "eval_images": 2967,
+    "predictions_file": "seed0_predictions.npz",
+    "embeddings_file": "seed0_embeddings.npz"
+  },
+  "saved_at": "2026-12-06 21:11:40"
+}
