@@ -32,27 +32,79 @@ def finish(fig, name, save=True):
     plt.close(fig)
 
 
+def plot_pca(axis, rows):
+    for side, label, marker in (("desc", "Descriptions", "o"), ("attr", "Attributes", "s")):
+        subset = [row for row in rows if row["config"]["side"] == side]
+        dims = sorted({row["config"]["n_img_pca"] for row in subset})
+        best = [100 * max(row["metrics"]["acc"] for row in subset
+                         if row["config"]["n_img_pca"] == dim) for dim in dims]
+        axis.plot(dims, best, marker=marker, color=COLORS[side], label=label)
+    axis.set_xscale("log", base=2)
+    axis.set_xticks(dims, labels=[str(dim) for dim in dims])
+    axis.set(xlabel="Image PCA dimensions", title="Image PCA sweep")
+    axis.legend()
+
+
+def plot_ridge(axis, rows):
+    attr = [row for row in rows if row["config"]["side"] == "attr"]
+    regs = sorted({row["config"]["reg"] for row in attr})
+    axis.semilogx(regs, [100 * max(row["metrics"]["acc"] for row in attr
+                                  if row["config"]["reg"] == reg) for reg in regs],
+                  "s-", color=COLORS["attr"])
+    axis.set(xlabel="Ridge strength", title="Attribute PCA+CCA ridge sweep")
+
+
+def plot_training_ablation(axis, rows, variable, values, fixed, xlabel):
+    for encoder, label, marker in (("lstm", "LSTM", "o"), ("bow", "BoW", "s")):
+        means, stds = [], []
+        for value in values:
+            chosen = [row["metrics"]["acc"] for row in rows
+                      if row["config"]["text"] == encoder and row["config"][variable] == value
+                      and row["config"][fixed[0]] == fixed[1]]
+            assert len(chosen) == 3
+            means.append(100 * np.mean(chosen))
+            stds.append(100 * np.std(chosen, ddof=1))
+        axis.errorbar(values, means, yerr=stds, fmt=f"{marker}-", capsize=3,
+                      color=COLORS[encoder], label=label)
+    axis.set(xlabel=xlabel, xticks=values)
+    axis.legend()
+
+
+def plot_report_panels(cca, neural, save):
+    with plt.rc_context({
+        "font.size": 8.5, "axes.titlesize": 9, "axes.titlelocation": "left",
+        "axes.titleweight": "bold", "legend.fontsize": 8, "legend.frameon": False,
+        "axes.spines.top": False, "axes.spines.right": False,
+        "lines.linewidth": 1.5, "lines.markersize": 4.5,
+    }):
+        for control, filename in ((False, "a_report_pca_captions"), (True, "a_report_validation_controls")):
+            fig, axes = plt.subplots(1, 2, figsize=(5.5, 2.35), sharey=True)
+            if control:
+                plot_ridge(axes[0], cca)
+                plot_training_ablation(axes[1], neural, "image_fraction", (0.25, 0.5, 1.0),
+                                       ("desc_per_image", 10), "Training images retained")
+                axes[1].set_xticks((0.25, 0.5, 1.0), labels=("25%", "50%", "100%"))
+                axes[1].set_title("Training image fraction")
+            else:
+                plot_pca(axes[0], cca)
+                plot_training_ablation(axes[1], neural, "desc_per_image", (1, 2, 5, 10),
+                                       ("image_fraction", 1.0), "Captions per training image")
+                axes[1].set_title("Training caption count")
+            axes[0].set_ylabel("Validation top-1 (%)")
+            for axis in axes:
+                axis.set_axisbelow(True)
+                axis.grid(axis="y", color="#dbe2ea", linewidth=0.6)
+            finish(fig, filename, save)
+
+
 def main(*, render_figures=True):
     rows = load_results(split="val", include_retrieval=True)
     cca = [row for row in rows if row["experiment"].startswith("pcacca_")]
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
-    for side in ("desc", "attr"):
-        subset = [row for row in cca if row["config"]["side"] == side]
-        dims = sorted({row["config"]["n_img_pca"] for row in subset})
-        best = [100 * max(row["metrics"]["acc"] for row in subset
-                         if row["config"]["n_img_pca"] == d) for d in dims]
-        axes[0].plot(dims, best, "o-", color=COLORS[side], label=side)
-    axes[0].set(xlabel="Image PCA dimension", ylabel="Validation per-class top-1 (%)",
-                title="PCA sweep: best k and ridge on validation", xticks=dims)
-    axes[0].legend()
-    attr = [row for row in cca if row["config"]["side"] == "attr"]
-    regs = sorted({row["config"]["reg"] for row in attr})
-    axes[1].semilogx(regs, [100 * max(row["metrics"]["acc"] for row in attr
-                                     if row["config"]["reg"] == r) for r in regs],
-                    "o-", color=COLORS["attr"])
-    axes[1].set(xlabel="Ridge strength", ylabel="Validation per-class top-1 (%)",
-                title="Attribute control: extended ridge search")
+    plot_pca(axes[0], cca)
+    plot_ridge(axes[1], cca)
     for axis in axes:
+        axis.set_ylabel("Validation per-class top-1 (%)")
         axis.grid(alpha=0.2)
     finish(fig, "a_pca_validation", render_figures)
 
@@ -61,6 +113,7 @@ def main(*, render_figures=True):
     actual = {(row["experiment"], row["seed"]) for row in neural}
     if actual != planned:
         raise ValueError(f"Main batch is incomplete: {len(actual)}/36; PCA figure was generated")
+    plot_report_panels(cca, neural, render_figures)
     summaries = {row["experiment"]: row for row in aggregate(neural)}
     groups = defaultdict(list)
     for row in neural:
@@ -72,21 +125,10 @@ def main(*, render_figures=True):
          "a_ablation_images", "Fraction of training images"),
     ]:
         fig, axis = plt.subplots(figsize=(6, 4))
-        for encoder in ("lstm", "bow"):
-            means, stds = [], []
-            for value in values:
-                chosen = [row["metrics"]["acc"] for row in neural
-                          if row["config"]["text"] == encoder and row["config"][variable] == value
-                          and row["config"][fixed[0]] == fixed[1]]
-                assert len(chosen) == 3
-                means.append(100 * np.mean(chosen))
-                stds.append(100 * np.std(chosen, ddof=1))
-            axis.errorbar(values, means, yerr=stds, fmt="o-", capsize=4,
-                          color=COLORS[encoder], label=encoder.upper() if encoder == "lstm" else "BoW")
-        axis.set(xlabel=xlabel, ylabel="Validation per-class top-1 (%)", xticks=values,
+        plot_training_ablation(axis, neural, variable, values, fixed, xlabel)
+        axis.set(ylabel="Validation per-class top-1 (%)",
                  title="Mean and sample SD across seeds 0, 1, 2")
         axis.grid(alpha=0.2)
-        axis.legend()
         finish(fig, figure, render_figures)
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.8), sharey=True)

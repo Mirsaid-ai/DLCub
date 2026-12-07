@@ -80,12 +80,33 @@ species and rank the 2,967 test photos from 50 unseen species. Description PCA+C
 uses 128 image and 128 text directions, 64 canonical directions, and ridge 0.01.
 Attribute PCA+CCA uses 256 image and 99 attribute directions, 64 canonical
 directions, and ridge 3. Neural epochs were fixed from validation before
-scoring test, including seven for the attribute MLP. Tables~\ref{tab:main-val}
-and~\ref{tab:main-test} report both splits. The test top-1 leader is
-\finalBestName{} (\finalBestAcc\%). The attribute MLP leads class retrieval
-with \finalMlpP\% P@50. Standard InfoNCE with LSTM finds more exact photos
-at rank ten than MSE with LSTM (\finalLstmR\% versus \finalMseR\%), even
-though MSE gives higher top-1 accuracy than standard InfoNCE.
+scoring test, including seven for the attribute MLP.
+
+\paragraph{Which alignment works best?}
+MSE + LSTM has the highest validation top-1. On test, \finalBestName{} leads
+top-1 at \finalBestAcc\%, with MSE + LSTM close behind. Standard InfoNCE
+with LSTM leads test exact-photo retrieval at all three cutoffs, including
+\finalLstmR\% at rank ten versus \finalMseR\% for MSE + LSTM. The
+attribute MLP leads test class retrieval with \finalMlpP\% P@50
+(Tables~\ref{tab:main-val} and~\ref{tab:main-test}).
+
+\paragraph{Descriptions, attributes, and text encoders.}
+Within the PCA+CCA family, descriptions yield higher top-1 on both splits,
+while attributes yield higher P@50. The recognition gap between the two
+modalities is much smaller on test. With InfoNCE, LSTM scores higher
+than BoW on top-1 on both splits with either image head under the selected
+settings. Among attribute models, the MLP trails PCA+CCA in validation
+top-1 and slightly leads it on test.
+
+\paragraph{Why validation and test rankings differ.}
+Validation scores come from fits on 100 species, with the best epoch
+selected on validation for each neural seed. For the final refit, we
+train on 150 species for fixed validation-selected epoch counts and
+score a different set of 50 species. Both the fitted models and the
+evaluation species change, so these results cannot isolate the cause of
+the rank shifts. On test, the top-1 gaps between the two leading
+description models and between the two attribute models are small
+relative to the observed seed variation.
 
 \section{Ablations}
 \paragraph{(a) Same-species pairs and (d) image-head linearity.}
@@ -105,10 +126,11 @@ image. The paired comparisons provide limited evidence of a change from five to
 ten descriptions at three seeds.
 \begin{figure}[t]
 \centering
-\includegraphics[width=.49\linewidth]{../results/figures/a_pca_validation.pdf}
-\includegraphics[width=.49\linewidth]{../results/figures/a_ablation_descriptions.pdf}
-\caption{Left, validation accuracy across image PCA dimensions. Right, accuracy
-as the number of available training captions changes.}
+\includegraphics[width=\linewidth]{../results/figures/a_report_pca_captions.pdf}
+\caption{Validation accuracy by image PCA dimension (left) and number of
+captions available per training image (right). At each PCA dimension we show the
+best validation setting for that modality. Caption error bars show one sample
+standard deviation across three seeds.}
 \label{fig:pca-and-data}
 \end{figure}
 \begin{table}[t]
@@ -179,8 +201,10 @@ including photos predicted as a species outside the panel.}
 \input{b_discussion}
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=.72\linewidth]{../results/figures/a_ablation_images.pdf}
-\caption{Accuracy versus training image fraction on validation.}
+\includegraphics[width=\linewidth]{../results/figures/a_report_validation_controls.pdf}
+\caption{Validation accuracy across ridge settings for attribute PCA+CCA
+(left) and training image fractions for both caption encoders (right).
+Error bars show one sample standard deviation across three seeds.}
 \end{figure}
 \begin{figure}[!ht]
 \centering
