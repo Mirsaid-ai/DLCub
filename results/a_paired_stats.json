@@ -14,7 +14,9 @@
     "All tests are exploratory and unadjusted for multiple comparisons.",
     "Comparisons with deterministic PCA+CCA use one-sample seed differences against a fixed reference.",
     "With three nonzero pairs, the smallest two-sided exact sign-flip p-value is 0.25; BCa intervals are fragile.",
-    "The pooled ablation (d) row combines both encoders under one intervention; it pools an effect, not independent datasets."
+    "The pooled ablation (d) row combines both encoders under one intervention; it pools an effect, not independent datasets.",
+    "The data-amount correlation has six configuration means and correspondingly low power.",
+    "Steps per epoch are independent of desc_per_image, but early stopping selects more epochs at more descriptions, so total gradient steps are not held fixed across the (c) arms."
   ],
   "ablation_c": {
     "by_configuration": {
@@ -480,6 +482,259 @@
         ],
         "bca_status": "finite"
       }
+    },
+    "data_amount_trend": {
+      "question": "Does the LSTM advantage over BoW grow as training data grows?",
+      "points": [
+        {
+          "configuration": "d1_f1",
+          "training_pairs": 4702,
+          "gap_pp": 1.7397384009728718
+        },
+        {
+          "configuration": "d2_f1",
+          "training_pairs": 9404,
+          "gap_pp": 2.7720010764499317
+        },
+        {
+          "configuration": "d10_f0p25",
+          "training_pairs": 11770,
+          "gap_pp": -0.15983690309748777
+        },
+        {
+          "configuration": "d10_f0p5",
+          "training_pairs": 23470,
+          "gap_pp": 2.700501521640566
+        },
+        {
+          "configuration": "d5_f1",
+          "training_pairs": 23510,
+          "gap_pp": 2.923657006281317
+        },
+        {
+          "configuration": "d10_f1",
+          "training_pairs": 47020,
+          "gap_pp": 1.0894119422692101
+        }
+      ],
+      "training_pairs_range": [
+        4702.0,
+        47020.0
+      ],
+      "training_pairs_ratio": 10.0,
+      "spearman_rho": 0.028571428571428574,
+      "spearman_p": 0.9571545189504373,
+      "log_pearson_r": 0.03639425499860724,
+      "log_pearson_p": 0.9454327203580457,
+      "training_budget": [
+        {
+          "configuration": "d1_f1",
+          "encoder": "lstm",
+          "descriptions": 1,
+          "fit_images": 4702,
+          "steps_per_epoch": 19,
+          "patience": 5,
+          "selected_epochs": [
+            7,
+            5,
+            7
+          ],
+          "mean_selected_epoch": 6.333333333333333,
+          "mean_total_steps": 120.33333333333333,
+          "mean_final_train_loss": 0.2873555733754282,
+          "mean_val_drop_from_peak_pp": -5.494806848745296
+        },
+        {
+          "configuration": "d1_f1",
+          "encoder": "bow",
+          "descriptions": 1,
+          "fit_images": 4702,
+          "steps_per_epoch": 19,
+          "patience": 5,
+          "selected_epochs": [
+            5,
+            3,
+            4
+          ],
+          "mean_selected_epoch": 4.0,
+          "mean_total_steps": 76.0,
+          "mean_final_train_loss": 0.4932019200250474,
+          "mean_val_drop_from_peak_pp": -9.114404140134164
+        },
+        {
+          "configuration": "d2_f1",
+          "encoder": "lstm",
+          "descriptions": 2,
+          "fit_images": 4702,
+          "steps_per_epoch": 19,
+          "patience": 5,
+          "selected_epochs": [
+            6,
+            10,
+            8
+          ],
+          "mean_selected_epoch": 8.0,
+          "mean_total_steps": 152.0,
+          "mean_final_train_loss": 1.9802484368662725,
+          "mean_val_drop_from_peak_pp": -2.022225713684032
+        },
+        {
+          "configuration": "d2_f1",
+          "encoder": "bow",
+          "descriptions": 2,
+          "fit_images": 4702,
+          "steps_per_epoch": 19,
+          "patience": 5,
+          "selected_epochs": [
+            7,
+            8,
+            6
+          ],
+          "mean_selected_epoch": 7.0,
+          "mean_total_steps": 133.0,
+          "mean_final_train_loss": 1.941268863093848,
+          "mean_val_drop_from_peak_pp": -5.188102002508407
+        },
+        {
+          "configuration": "d5_f1",
+          "encoder": "lstm",
+          "descriptions": 5,
+          "fit_images": 4702,
+          "steps_per_epoch": 19,
+          "patience": 5,
+          "selected_epochs": [
+            13,
+            18,
+            10
+          ],
+          "mean_selected_epoch": 13.666666666666666,
+          "mean_total_steps": 259.66666666666663,
+          "mean_final_train_loss": 2.763889017568891,
+          "mean_val_drop_from_peak_pp": -1.6441543465632869
+        },
+        {
+          "configuration": "d5_f1",
+          "encoder": "bow",
+          "descriptions": 5,
+          "fit_images": 4702,
+          "steps_per_epoch": 19,
+          "patience": 5,
+          "selected_epochs": [
+            8,
+            12,
+            12
+          ],
+          "mean_selected_epoch": 10.666666666666666,
+          "mean_total_steps": 202.66666666666666,
+          "mean_final_train_loss": 3.216506870895282,
+          "mean_val_drop_from_peak_pp": -3.4058654499736036
+        },
+        {
+          "configuration": "d10_f1",
+          "encoder": "lstm",
+          "descriptions": 10,
+          "fit_images": 4702,
+          "steps_per_epoch": 19,
+          "patience": 5,
+          "selected_epochs": [
+            8,
+            11,
+            15
+          ],
+          "mean_selected_epoch": 11.333333333333334,
+          "mean_total_steps": 215.33333333333334,
+          "mean_final_train_loss": 3.380016644119659,
+          "mean_val_drop_from_peak_pp": -0.6585333931661034
+        },
+        {
+          "configuration": "d10_f1",
+          "encoder": "bow",
+          "descriptions": 10,
+          "fit_images": 4702,
+          "steps_per_epoch": 19,
+          "patience": 5,
+          "selected_epochs": [
+            17,
+            7,
+            15
+          ],
+          "mean_selected_epoch": 13.0,
+          "mean_total_steps": 247.0,
+          "mean_final_train_loss": 3.6102324679745323,
+          "mean_val_drop_from_peak_pp": -1.8520365866868431
+        },
+        {
+          "configuration": "d10_f0p25",
+          "encoder": "lstm",
+          "descriptions": 10,
+          "fit_images": 1177,
+          "steps_per_epoch": 5,
+          "patience": 5,
+          "selected_epochs": [
+            19,
+            20,
+            18
+          ],
+          "mean_selected_epoch": 19.0,
+          "mean_total_steps": 95.0,
+          "mean_final_train_loss": 3.4128909685631306,
+          "mean_val_drop_from_peak_pp": -1.9920399028997282
+        },
+        {
+          "configuration": "d10_f0p25",
+          "encoder": "bow",
+          "descriptions": 10,
+          "fit_images": 1177,
+          "steps_per_epoch": 5,
+          "patience": 5,
+          "selected_epochs": [
+            25,
+            32,
+            15
+          ],
+          "mean_selected_epoch": 24.0,
+          "mean_total_steps": 120.0,
+          "mean_final_train_loss": 3.1995792853464256,
+          "mean_val_drop_from_peak_pp": -1.8384121394604211
+        },
+        {
+          "configuration": "d10_f0p5",
+          "encoder": "lstm",
+          "descriptions": 10,
+          "fit_images": 2347,
+          "steps_per_epoch": 10,
+          "patience": 5,
+          "selected_epochs": [
+            25,
+            12,
+            38
+          ],
+          "mean_selected_epoch": 25.0,
+          "mean_total_steps": 250.0,
+          "mean_final_train_loss": 3.249206225348203,
+          "mean_val_drop_from_peak_pp": -2.9021771005241614
+        },
+        {
+          "configuration": "d10_f0p5",
+          "encoder": "bow",
+          "descriptions": 10,
+          "fit_images": 2347,
+          "steps_per_epoch": 10,
+          "patience": 5,
+          "selected_epochs": [
+            28,
+            21,
+            8
+          ],
+          "mean_selected_epoch": 19.0,
+          "mean_total_steps": 190.0,
+          "mean_final_train_loss": 3.569715366125141,
+          "mean_val_drop_from_peak_pp": -1.470613382571991
+        }
+      ],
+      "edge_group_size": 2,
+      "mean_gap_smallest_pp": 2.255869738711402,
+      "mean_gap_largest_pp": 2.0065344742752638
     }
   },
   "ablation_d": {

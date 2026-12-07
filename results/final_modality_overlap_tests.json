@@ -1,0 +1,50 @@
+{
+  "comparison": [
+    "pcacca_desc",
+    "pcacca_attr"
+  ],
+  "split": "test",
+  "seed": 0,
+  "images": 2967,
+  "classes": 50,
+  "counts": {
+    "both_correct": 1141,
+    "description_only_correct": 469,
+    "attribute_only_correct": 457,
+    "both_wrong": 900
+  },
+  "cross_check_against_final_error_overlap": "agrees",
+  "disagreement_rate": 0.3120997640714526,
+  "mcnemar": {
+    "test": "exact binomial on discordant pairs",
+    "discordant_pairs": 926,
+    "favouring_description": 469,
+    "favouring_attribute": 457,
+    "p": 0.7177600131723909,
+    "ci95_share_favouring_description": [
+      0.47376109204795874,
+      0.539156538304065
+    ]
+  },
+  "per_class_difference_pp": {
+    "n": 50,
+    "mean_pp": 0.29712617947502085,
+    "sample_sd_pp": 21.08476806993731,
+    "positive": 21,
+    "negative": 26,
+    "wilcoxon_p": 0.8117904245423595,
+    "t_p": 0.9210324447815571
+  },
+  "per_class_top1_pct": {
+    "description": 54.124475380748116,
+    "attribute": 53.82734920127309,
+    "oracle_union": 69.5822018669956,
+    "intersection": 38.3696227150256
+  },
+  "oracle_headroom_pp": 15.457726486247491,
+  "notes": [
+    "The union assumes per-image knowledge of which modality is correct, so it bounds fusion rather than measuring it.",
+    "McNemar conditions on the discordant pairs only and treats images as exchangeable.",
+    "The per-class differences are 50 paired values on the metric the tables report."
+  ]
+}

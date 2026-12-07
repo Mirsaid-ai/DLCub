@@ -96,6 +96,73 @@ def comparison(records, left, right, differing_key):
             **summarize([p["difference_pp"] for p in pairs])}
 
 
+def data_amount_trend(records, by_configuration):
+    """Correlate the LSTM-minus-BoW gap with the paired text each configuration fitted.
+
+    Ablation (c) asks whether the LSTM is limited by the amount of data, which is a
+    question about the slope across configurations rather than any one of them. Training
+    pairs come from each run's recorded fit_images times its descriptions per image, so
+    the predictor is the data actually fitted rather than the nominal setting.
+    """
+    points = []
+    for suffix, group in by_configuration.items():
+        pairs = set()
+        for name in (group["left"], group["right"]):
+            rows = [row for row in records if row["experiment"] == name]
+            pairs.update(row["extra"]["fit_images"] * row["config"]["desc_per_image"]
+                         for row in rows)
+        if len(pairs) != 1:
+            raise ValueError(f"Training-pair count is not shared within {suffix}: {sorted(pairs)}")
+        points.append({"configuration": suffix, "training_pairs": pairs.pop(),
+                       "gap_pp": group["mean_pp"]})
+    points.sort(key=lambda row: row["training_pairs"])
+    pairs = np.asarray([row["training_pairs"] for row in points], dtype=float)
+    gaps = np.asarray([row["gap_pp"] for row in points], dtype=float)
+    spearman = stats.spearmanr(pairs, gaps)
+    # Log pairs because the settings span a decade and are spaced geometrically.
+    pearson = stats.pearsonr(np.log10(pairs), gaps)
+    # Early stopping chooses the epoch count, so total gradient steps are an outcome of the
+    # ablation rather than a controlled quantity. Record them: steps per epoch are fixed by
+    # desc_per_image, but the selected epoch is not.
+    budget = []
+    for suffix, group in by_configuration.items():
+        for name in (group["left"], group["right"]):
+            rows = sorted((row for row in records if row["experiment"] == name),
+                          key=lambda row: row["seed"])
+            images = rows[0]["extra"]["fit_images"]
+            steps_per_epoch = -(-images // rows[0]["config"]["batch_size"])
+            epochs = [row["best_epoch"] for row in rows]
+            # Final training loss and the fall from the validation peak separate an arm that
+            # memorised its pairs from one that was still improving when patience ran out.
+            losses = [row["history"][-1]["loss"] for row in rows]
+            drops = [100 * (row["history"][-1]["score"]
+                            - max(entry["score"] for entry in row["history"])) for row in rows]
+            budget.append({"configuration": suffix, "encoder": rows[0]["config"]["text"],
+                           "descriptions": rows[0]["config"]["desc_per_image"],
+                           "fit_images": images, "steps_per_epoch": steps_per_epoch,
+                           "patience": rows[0]["config"]["patience"],
+                           "selected_epochs": epochs,
+                           "mean_selected_epoch": float(np.mean(epochs)),
+                           "mean_total_steps": float(np.mean(epochs)) * steps_per_epoch,
+                           "mean_final_train_loss": float(np.mean(losses)),
+                           "mean_val_drop_from_peak_pp": float(np.mean(drops))})
+
+    # Mean gap in the sparsest and richest third, as a shape check on the correlation.
+    edge = max(1, len(points) // 3)
+    return {
+        "question": "Does the LSTM advantage over BoW grow as training data grows?",
+        "points": points,
+        "training_pairs_range": [float(pairs.min()), float(pairs.max())],
+        "training_pairs_ratio": float(pairs.max() / pairs.min()),
+        "spearman_rho": float(spearman.statistic), "spearman_p": float(spearman.pvalue),
+        "log_pearson_r": float(pearson.statistic), "log_pearson_p": float(pearson.pvalue),
+        "training_budget": budget,
+        "edge_group_size": edge,
+        "mean_gap_smallest_pp": float(gaps[:edge].mean()),
+        "mean_gap_largest_pp": float(gaps[-edge:].mean()),
+    }
+
+
 def build_statistics(root=RESULTS_DIR):
     records = load_run_records(split="val", root=root)
     configs = [(d, "1") for d in (1, 2, 5, 10)] + [(10, f) for f in ("0p25", "0p5")]
@@ -137,9 +204,12 @@ def build_statistics(root=RESULTS_DIR):
             "Comparisons with deterministic PCA+CCA use one-sample seed differences against a fixed reference.",
             "With three nonzero pairs, the smallest two-sided exact sign-flip p-value is 0.25; BCa intervals are fragile.",
             "The pooled ablation (d) row combines both encoders under one intervention; it pools an effect, not independent datasets.",
+            "The data-amount correlation has six configuration means and correspondingly low power.",
+            "Steps per epoch are independent of desc_per_image, but early stopping selects more epochs at more descriptions, so total gradient steps are not held fixed across the (c) arms.",
         ],
         "ablation_c": {"by_configuration": c, "pooled": pooled,
-                       "configuration_means": sensitivity, "five_minus_ten": amount},
+                       "configuration_means": sensitivity, "five_minus_ten": amount,
+                       "data_amount_trend": data_amount_trend(records, c)},
         "ablation_d": d, "ablation_d_pooled": d_pooled, "against_fixed_cca": vs_cca,
     }
 
@@ -210,6 +280,44 @@ def c_interpretation(result):
     paragraphs.append(
         "The five-to-ten comparisons detect no change at the available sample size, consistent with a plateau. "
         "Three seeds do not establish equivalence or an optimum at five descriptions.")
+    trend = c["data_amount_trend"]
+    paragraphs.append(
+        f"We correlate the per-configuration LSTM-minus-BoW gap with the paired text each "
+        f"configuration actually fitted. Over {trend['training_pairs_range'][0]:,.0f} to "
+        f"{trend['training_pairs_range'][1]:,.0f} image-description pairs, a "
+        f"{trend['training_pairs_ratio']:.0f}-fold range, Spearman "
+        f"rho={trend['spearman_rho']:+.2f} (p={pvalue(trend['spearman_p'])}) and Pearson r on log "
+        f"pairs {trend['log_pearson_r']:+.2f} (p={pvalue(trend['log_pearson_p'])}). The "
+        f"{trend['edge_group_size']} sparsest configurations average "
+        f"{trend['mean_gap_smallest_pp']:+.2f} percentage points and the "
+        f"{trend['edge_group_size']} richest {trend['mean_gap_largest_pp']:+.2f}. The gap does not "
+        f"track text quantity within this sweep. {len(trend['points'])} configuration means give "
+        f"the test little power.")
+    budget = {row["descriptions"]: row for row in trend["training_budget"]
+              if row["encoder"] == "lstm" and row["fit_images"] == max(
+                  entry["fit_images"] for entry in trend["training_budget"])}
+    paragraphs.extend([
+        f"The training curves show how the extra descriptions act. With one description per image "
+        f"the LSTM drives its training loss to {budget[1]['mean_final_train_loss']:.2f} and gives "
+        f"back {abs(budget[1]['mean_val_drop_from_peak_pp']):.1f} percentage points from its "
+        f"validation peak, which is the behaviour of an encoder that has memorised the "
+        f"{budget[1]['fit_images'] * 1:,} fixed pairs available to it. With five descriptions the "
+        f"sampled sentence changes between epochs, the training loss settles at "
+        f"{budget[5]['mean_final_train_loss']:.2f}, and the fall from the peak is "
+        f"{abs(budget[5]['mean_val_drop_from_peak_pp']):.1f} points. Early stopping accordingly "
+        f"selects {budget[1]['mean_selected_epoch']:.1f} epochs at one description and "
+        f"{budget[5]['mean_selected_epoch']:.1f} at five, so mean total gradient steps rise from "
+        f"{budget[1]['mean_total_steps']:.0f} to {budget[5]['mean_total_steps']:.0f} even though "
+        f"steps per epoch are the same. The one-to-five improvement therefore reflects both the "
+        f"additional sentences and the longer run they permit, and these runs cannot separate the "
+        f"two.",
+        f"At ten descriptions the training loss is the highest of the three "
+        f"({budget[10]['mean_final_train_loss']:.2f} against "
+        f"{budget[5]['mean_final_train_loss']:.2f} at five), so that arm is the least converged at "
+        f"any given epoch while early stopping selects no more epochs for it "
+        f"({budget[10]['mean_selected_epoch']:.1f}). Its shortfall against five descriptions is "
+        f"consistent with the patience of {budget[10]['patience']} epochs ending it early rather "
+        f"than with an optimum at five."])
     return paragraphs
 
 

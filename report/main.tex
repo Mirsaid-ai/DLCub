@@ -96,6 +96,20 @@ validation species. The final test table includes both linear controls.
 \paragraph{(b) Description and attribute errors.}
 We pair the two PCA+CCA predictions by filename to compare modalities while
 holding the alignment family fixed. \input{../results/tables/final_overlap}
+\input{../results/tables/final_modality_tests}
+Descriptions and attributes reach the same accuracy here.
+\citet{reed2016descriptions} report a wide gap in favour of attributes for the text
+embeddings available at the time, and argue that closing it calls for higher capacity
+language models. Our description branch has no learned text encoder at all. It is TF-IDF
+followed by PCA and a regularized CCA, and it matches the attributes, so the parity more
+likely comes from that regularization and from aggregating descriptions to the class
+level.
+The branches therefore fail on different images, and the union is an upper bound on
+fusion rather than an accuracy either of them reaches.
+\citet{zhang2017deepembedding} fuse CUB attributes with sentence descriptions and gain
+0.7 points over attributes alone, roughly a twentieth of the headroom a union of this
+kind suggests. Moving toward the union requires deciding for each image which branch to
+trust, and that decision needs the label the classifier is trying to predict.
 Figures~\ref{fig:final-confusion} and~\ref{fig:final-retrieval} show species
 confusions and exact-photo retrieval examples.
 \paragraph{(c) Text and image quantity.}
@@ -103,6 +117,25 @@ Figure~\ref{fig:pca-and-data} shows the PCA sweep and caption-count ablation.
 Both encoders improve when moving from one to five training descriptions per
 image. The paired comparisons provide limited evidence of a change from five to
 ten descriptions at three seeds.
+Text saturates by five descriptions per image while accuracy is still rising when all
+training images are used. One epoch pairs every training image with a single description
+drawn from the ones available to it, so raising the count from five to ten changes which
+sentences are sampled rather than how many gradient steps are taken, and ten
+descriptions of one photograph repeat a good deal of each other. Adding images instead
+introduces new birds. \citet{santurkar2023caption} find the same shape when they vary
+captions per image on YFCC, with most of the benefit arriving by five captions and very
+little after, and they conclude that enlarging the pool of image and caption pairs is
+far more effective than adding captions to the images already in it. The binding
+constraint is the number of training images.
+The descriptions beyond the first act on the text side as augmentation. With a single
+description the pairs seen each epoch never change and the encoder memorises them, so
+validation accuracy turns down early. Resampling among five or ten holds the training
+loss well above zero and keeps validation accuracy climbing. Early stopping then selects
+about twice as many epochs at five descriptions as at one, which means the number of
+gradient steps is an outcome of the ablation, and the one to five improvement cannot be
+attributed to the extra sentences alone. Appendix~\ref{app:validation} gives the losses
+and selected epochs. A design that fixed the step budget across the arms would separate
+the two effects, at the cost of stopping the single description arm past its own peak.
 \begin{figure}[t]
 \centering
 \includegraphics[width=.49\linewidth]{../results/figures/a_pca_validation.pdf}
@@ -169,6 +202,7 @@ including photos predicted as a species outside the panel.}
 
 \clearpage
 \section{Additional validation diagnostics}
+\label{app:validation}
 \begin{table}[!ht]
 \caption{Validation-selected description-model settings and best epochs by seed.}
 \label{tab:b-selected}
