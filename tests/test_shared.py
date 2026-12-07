@@ -29,3 +29,11 @@ def test_raw_and_guard():
     assert_no_test_classes(raw, train_ids)                     # 150 seen classes: fine
     with pytest.raises(AssertionError):
         assert_no_test_classes(raw, np.unique(raw.labels[raw.locs["test_unseen"]]))
+
+
+def test_load_results_skips_sidecars(tmp_path):
+    """seed<k>_retrieval.json and similar sidecars sit next to runs but are not runs."""
+    m = {"acc": 0.5, "p50": None, "r1": None, "r5": None, "r10": None}
+    path = save_result("infonce_lstm", "val", 0, m, {}, 1, root=tmp_path)
+    path.with_name("seed0_retrieval.json").write_text('{"acc": 0.5}')
+    assert [r["seed"] for r in load_results("infonce_lstm", "val", root=tmp_path)] == [0]

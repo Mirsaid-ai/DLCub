@@ -9,7 +9,10 @@ Methods (TrainConfig.method):
 
 One epoch = every training image once, each paired with ONE description drawn at random from its
 first `desc_per_image` descriptions. So the number of steps per epoch does not change with
-desc_per_image (clean ablation c), and an image never appears twice in a batch.
+desc_per_image, and an image never appears twice in a batch. The selected epoch is not fixed:
+early stopping picks it, and with fewer descriptions the same pairs repeat every epoch and are
+memorized sooner (ablation c on validation: the LSTM stops near epoch 6 with 1 description and
+near 14 with 5).
 
 Val stage: evaluate after every epoch with `eval_fn`, early-stop with `patience`, restore the best
 epoch. Test stage: train exactly `cfg.epochs` epochs (the best epoch found on val) and never look

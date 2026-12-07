@@ -90,8 +90,10 @@ though MSE gives higher top-1 accuracy than standard InfoNCE.
 \section{Ablations}
 \paragraph{(a) Same-species pairs and (d) image-head linearity.}
 Table~\ref{tab:b-ablations} compares seen and unseen validation accuracy. The
-multi-positive model improves the mean on seen species but loses accuracy on
-unseen species. Removing the hidden layer improves both encoders on unseen
+multi-positive loss changes unseen-species accuracy by $\bMultiMinusInfoUnseen$ points
+($\bInfoLstmUnseen$ to $\bMultiLstmUnseen\%$); its seen-species change of
+$\bMultiMinusInfoSeen$ points is within seed noise (Section~\ref{sec:discussion}).
+Removing the hidden layer improves both encoders on unseen
 validation species. The final test table includes both linear controls.
 \paragraph{(b) Description and attribute errors.}
 We pair the two PCA+CCA predictions by filename to compare modalities while
@@ -119,7 +121,8 @@ validation species. Seen uses held-out training photos ranked among 100 species.
 \resizebox{\linewidth}{!}{\input{../results/tables/b_ablations.tex}}
 \end{table}
 
-\section{Discussion}
+\section{Discussion}\label{sec:discussion}
+\input{b_discussion}
 \input{a_discussion_d}
 Near-equal aggregate recognition can conceal many different per-image errors.
 Attributes describe species-level traits, while captions can refer to details of
@@ -176,7 +179,6 @@ including photos predicted as a species outside the panel.}
 \resizebox{\linewidth}{!}{\input{../results/tables/b_selected.tex}}
 \end{table}
 \input{a_validation_discussion}
-\input{b_discussion}
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=.72\linewidth]{../results/figures/a_ablation_images.pdf}

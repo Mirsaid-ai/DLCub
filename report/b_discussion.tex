@@ -46,7 +46,10 @@ seed spread is large (standard deviation $\cFullLstmSd$ points at full data and 
 same setting gave $\bTuneLstmFastLr\%$ in our tuning runs. Lowering the learning rate to $3\times10^{-4}$
 gave $\bTuneLstmSlowLr\%$. With each encoder's selected settings, the LSTM leads BoW by $\bLstmMinusBow$
 points with MLP image heads and by $\bLstmMinusBowLinear$ with linear heads, larger than any gap in the
-default-setting sweep. We conclude that the LSTM is limited by data at the small end: below half of the
+default-setting sweep. The lead holds on the test classes after refitting on all 150 seen species:
+$\bTestLstmMinusBow$ points with MLP heads ($\bTestInfoLstm\%$ vs $\bTestInfoBow\%$) and
+$\bTestLstmMinusBowLinear$ with linear heads ($\bTestLinLstm\%$ vs $\bTestLinBow\%$). We conclude that the LSTM is limited by data at the small end: below half of the
 training images it is no better than averaging word embeddings, and its lead grows from $\cDOneGap$ to
 $\cDFiveGap$ points as descriptions per image go from one to five, although each step is within seed noise. With all the data and stable optimization, its ability to use word order
-and composition (``white belly, black crown'') is worth about four points of unseen-class accuracy.
+and composition (``white belly, black crown'') is worth about three to five points of unseen-class
+accuracy.
