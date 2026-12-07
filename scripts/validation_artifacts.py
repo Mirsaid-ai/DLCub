@@ -19,13 +19,18 @@ def collect_embeddings(model, stage) -> dict[str, np.ndarray]:
     """Collect normalized validation embeddings without fitting any transform."""
     if stage.name != "val":
         raise ValueError("Development artifacts must use the validation stage")
+    return collect_stage_embeddings(model, stage)
+
+
+def collect_stage_embeddings(model, stage) -> dict[str, np.ndarray]:
+    """Encode one stage's evaluation gallery and preserve caption-to-image row indices."""
     arrays = {
         "img_emb": model.encode_images(stage.X_eval), "img_y": np.asarray(stage.y_eval),
         "protos": model.class_prototypes(stage.eval_classes),
         "proto_y": np.asarray(stage.eval_classes),
         "image_files": np.asarray(stage.files_eval, dtype=str),
         "class_names": np.asarray([stage.class_names[c] for c in stage.eval_classes], dtype=str),
-        "split": np.asarray("val"), "stage_name": np.asarray("val"),
+        "split": np.asarray(stage.name), "stage_name": np.asarray(stage.name),
         "eval_classes": np.asarray(stage.eval_classes), "format_version": np.asarray(1),
     }
     if model.has_text:
