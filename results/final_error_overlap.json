@@ -311,5 +311,21 @@
       "description_accuracy": 0.16666666666666666,
       "attribute_accuracy": 0.6166666666666667
     }
+  ],
+  "examples": [
+    {
+      "image_file": "004.Groove_billed_Ani/Groove_Billed_Ani_0002_1670.jpg",
+      "species": "Groove_billed_Ani",
+      "description_prediction": "Groove_billed_Ani",
+      "attribute_prediction": "Bronzed_Cowbird",
+      "caption": "a large bird has a stumpy bill, large tufts of black feathers on its breast, and a black crown."
+    },
+    {
+      "image_file": "127.Savannah_Sparrow/Savannah_Sparrow_0001_118956.jpg",
+      "species": "Savannah_Sparrow",
+      "description_prediction": "Baird_Sparrow",
+      "attribute_prediction": "Savannah_Sparrow",
+      "caption": "this small bird has a white belly, a yellow superciliary, and a brown cheek patch."
+    }
   ]
 }

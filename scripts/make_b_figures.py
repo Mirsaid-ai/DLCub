@@ -17,6 +17,7 @@ No model is trained or evaluated here. Test classes are never touched.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -246,13 +247,13 @@ def interpretation(rows: list[dict], cca: float | None) -> list[str]:
 EMBEDDINGS = RESULTS_DIR.parent / "data" / "cache" / "validation_embeddings"
 
 
-def embedding_diagnostics(experiment: str) -> dict:
+def embedding_diagnostics(experiment: str, embeddings: Path) -> dict:
     """Geometry of unseen-class image embeddings and description-to-image retrieval, mean over
     seeds. Diagnostic only: the official retrieval metrics come from the shared evaluator."""
     per_seed = []
     for seed in (0, 1, 2):
-        path = EMBEDDINGS / experiment / "val" / f"seed{seed}.npz"
-        assert path.exists(), f"{path} missing: rerun scripts/b_runs.py to save embeddings"
+        path = embeddings / experiment / "val" / f"seed{seed}.npz"
+        assert path.exists(), f"{path} missing: see README.md for the validation embedding replay command"
         z = np.load(path, allow_pickle=False)
         img, txt, idx, y = z["img_emb"], z["txt_emb"], z["txt_img_idx"], z["img_y"]
         sim = txt @ img.T
@@ -409,6 +410,9 @@ def latex_macros(rows: list[dict], cca: float | None, curves: dict, diag: dict, 
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--embeddings-root", type=Path, default=EMBEDDINGS)
+    args = parser.parse_args()
     cca = pca_cca_reference()
     curves = learning_curves(cca)
     rows = ablation_rows()
@@ -434,7 +438,7 @@ def main() -> None:
         md.append(f"- {LABELS[model]}: best epochs {info['best_epochs']}, median {info['median_best_epoch']} "
                   f"(= test-stage epochs); mean accuracy {info['acc_at_epoch1']:.2f}% after epoch 1, "
                   f"peak {info['acc_peak_mean']:.2f}%.")
-    diag = {exp: embedding_diagnostics(exp) for exp in
+    diag = {exp: embedding_diagnostics(exp, args.embeddings_root) for exp in
             ("infonce_lstm", "b_ablation_a_multipos_lstm", "b_ablation_d_infonce_lstm_linear")}
     md += ["", "## Embedding diagnostics (unseen validation images, mean over seeds)", "",
            "Description-to-image R@1/R@10 among all 2,355 validation images (chance R@1 0.04%); "
