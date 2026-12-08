@@ -7,6 +7,8 @@ All tests are exploratory and unadjusted for multiple comparisons.
 Comparisons with deterministic PCA+CCA use one-sample seed differences against a fixed reference.
 With three nonzero pairs, the smallest two-sided exact sign-flip p-value is 0.25; BCa intervals are fragile.
 The pooled ablation (d) row combines both encoders under one intervention; it pools an effect, not independent datasets.
+The data-amount correlation has six configuration means and correspondingly low power.
+Steps per epoch are independent of desc_per_image, but early stopping selects more epochs at more descriptions, so total gradient steps are not held fixed across the (c) arms.
 
 | Comparison | n | Differences (pp) | Mean (pp) | t 95% CI | BCa 95% CI | t p | Wilcoxon p | Sign-flip p |
 | --- | ---: | --- | ---: | --- | --- | ---: | ---: | ---: |

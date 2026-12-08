@@ -124,6 +124,20 @@ Figure~\ref{fig:ablation-seeds} shows the variation across seeds.
 \paragraph{(b) Description and attribute errors.}
 We pair the two PCA+CCA predictions by filename to compare modalities while
 holding the alignment family fixed. \input{../results/tables/final_overlap}
+\input{../results/tables/final_modality_tests}
+Descriptions and attributes reach the same accuracy here.
+\citet{reed2016descriptions} report a wide gap in favour of attributes for the text
+embeddings available at the time, and argue that closing it calls for higher capacity
+language models. Our description branch has no learned text encoder at all. It is TF-IDF
+followed by PCA and a regularized CCA, and it matches the attributes, so the parity more
+likely comes from that regularization and from aggregating descriptions to the class
+level.
+The branches therefore fail on different images, and the union is an upper bound on
+fusion rather than an accuracy either of them reaches.
+\citet{zhang2017deepembedding} fuse CUB attributes with sentence descriptions and gain
+0.7 points over attributes alone, roughly a twentieth of the headroom a union of this
+kind suggests. Moving toward the union requires deciding for each image which branch to
+trust, and that decision needs the label the classifier is trying to predict.
 Figure~\ref{fig:modality-examples} shows one disagreement in each direction, with
 both predicted species and a human-written caption for each photo. The Ani caption
 mentions its black crown and breast feathers, while the Savannah Sparrow caption
@@ -209,6 +223,7 @@ including photos predicted as a species outside the panel.}
 
 \clearpage
 \section{Additional validation diagnostics}
+\label{app:validation}
 \begin{table}[!ht]
 \caption{Validation-selected description-model settings and best epochs by seed.}
 \label{tab:b-selected}
