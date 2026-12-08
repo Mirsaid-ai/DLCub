@@ -3,10 +3,10 @@
   "bibliography_entries": 15,
   "duplicate_bibliography_keys": {},
   "missing_citation_keys_in_sources": [],
-  "total_pages": 14,
+  "total_pages": 16,
   "body_pages": 8,
   "body_page_limit": 9,
   "remaining_body_pages": 1,
   "unresolved_references": [],
-  "engine": "Tectonic (automatic TeX/BibTeX reruns)"
+  "engine": "pdflatex + bibtex + pdflatex x2"
 }

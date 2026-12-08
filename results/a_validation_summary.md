@@ -33,7 +33,7 @@ Increasing training images from 25% to 100% with ten descriptions improves LSTM 
 
 Description PCA+CCA leads attribute PCA+CCA in recognition (59.20% versus 54.83%), but attribute PCA+CCA leads in P@50 (47.44% versus 44.36%). Recognition compares candidate prototypes for each image; P@50 compares images for each prototype. Their rankings can differ because they measure different ordering tasks.
 Across models and settings with cached text embeddings, mean R@1 ranges from 0.58% to 1.17%, above the random-ranking reference 0.0425% (one image out of 2,355). Each validation species has 47.1 images on average. Descriptions often emphasize shared species features, which can explain why class recognition is easier than identifying the exact source image. This is a possible explanation for the metric gap.
-The smallest validation class contains 32 images, so its maximum P@50 is 64%. The class-averaged ceiling, computed as the mean of min(class size, 50)/50, is 93.64%. These retrieval values come from the temporary scripts/compute_retrieval.py evaluator on saved validation embeddings. A synthetic cross-check will compare all five metrics with owner C's evaluator once it is implemented.
+The smallest validation class contains 32 images, so its maximum P@50 is 64%. The class-averaged ceiling, computed as the mean of min(class size, 50)/50, is 93.64%. These retrieval values come from the temporary scripts/compute_retrieval.py evaluator on saved validation embeddings. The shared evaluator agreed with the offline evaluator on the validation rehearsal across all applicable metrics.
 
 ## Epoch cap evidence
 
@@ -51,4 +51,4 @@ The smallest validation class contains 32 images, so its maximum P@50 is 64%. Th
 ## Scope and handoff
 
 36 required one-factor runs are complete. The 36 optional interior grid points are not run.
-P@50 and R@1/5/10 have been recovered for A's 38 cached runs with the temporary evaluator. Owner C's cross-check and B's local retrieval calculation remain pending. Every neural run has a model checkpoint and normalized image/text embeddings, prototypes, labels, txt_img_idx and run metadata.
+P@50 and R@1/5/10 have been recovered for A's 38 cached runs with the temporary evaluator. These are the development retrieval sidecars used for the selected PCA+CCA baselines. Every neural run has a model checkpoint and normalized image/text embeddings, prototypes, labels, txt_img_idx and run metadata.
