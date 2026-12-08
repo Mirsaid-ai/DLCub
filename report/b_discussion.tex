@@ -38,9 +38,10 @@ shows validation learning curves. Under these settings the LSTM's lead over BoW 
 has. With 25\% of the training images the two encoders are tied ($\cFQuarterLstm\%$ vs
 $\cFQuarterBow\%$, gap $\cFQuarterGap$); with 50\% and 100\% the LSTM leads by $\cFHalfGap$ and
 $\cFullGap$ points. With one description per image the gap is $\cDOneGap$ points, and it grows to
-$\cDTwoGap$ and $\cDFiveGap$ with two and five descriptions. Both encoders gain from more images (from 25\%
-to 100\%: LSTM $\cQuarterToFullLstm$, BoW $\cQuarterToFullBow$ points), and neither curve has flattened at
-the full 4,702 images. Extra descriptions per image mostly act as regularization, because each epoch still
+$\cDTwoGap$ and $\cDFiveGap$ with two and five descriptions. From 25\% to 100\% of the training images, mean validation accuracy rises by
+$\cQuarterToFullLstm$ percentage points for LSTM and $\cQuarterToFullBow$ for BoW.
+Most of the LSTM's gain occurs between 25\% and 50\%. From 50\% to 100\%, the mean rises
+by another 1.33 percentage points, with no clear evidence of a reliable gain across three seeds. Extra descriptions per image mostly act as regularization, because each epoch still
 uses one description per image: with a single description, both encoders reach their best epoch after
 only $\cLstmBestDOne$ (LSTM) and $\cBowBestDOne$ (BoW) epochs and then overfit. Going from five to ten
 descriptions does not help either encoder; the LSTM's drop ($\cDFiveLstm\%$ to $\cFullLstm\%$) is within

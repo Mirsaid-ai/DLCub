@@ -125,19 +125,12 @@ Figure~\ref{fig:ablation-seeds} shows the variation across seeds.
 We pair the two PCA+CCA predictions by filename to compare modalities while
 holding the alignment family fixed. \input{../results/tables/final_overlap}
 \input{../results/tables/final_modality_tests}
-Descriptions and attributes reach the same accuracy here.
-\citet{reed2016descriptions} report a wide gap in favour of attributes for the text
-embeddings available at the time, and argue that closing it calls for higher capacity
-language models. Our description branch has no learned text encoder at all. It is TF-IDF
-followed by PCA and a regularized CCA, and it matches the attributes, so the parity more
-likely comes from that regularization and from aggregating descriptions to the class
-level.
-The branches therefore fail on different images, and the union is an upper bound on
-fusion rather than an accuracy either of them reaches.
-\citet{zhang2017deepembedding} fuse CUB attributes with sentence descriptions and gain
-0.7 points over attributes alone, roughly a twentieth of the headroom a union of this
-kind suggests. Moving toward the union requires deciding for each image which branch to
-trust, and that decision needs the label the classifier is trying to predict.
+The two modalities have similar overall accuracy, with no clear difference in the
+paired tests. Their errors overlap only partly. An oracle that chooses between their
+two predicted labels reaches 69.58\% using ground truth. This measures the potential
+of selecting between these predictions. \citet{zhang2017deepembedding} learn a joint
+embedding of CUB attributes and descriptions, providing a precedent for combining
+the two sources.
 Figure~\ref{fig:modality-examples} shows one disagreement in each direction, with
 both predicted species and a human-written caption for each photo. The Ani caption
 mentions its black crown and breast feathers, while the Savannah Sparrow caption
@@ -145,10 +138,10 @@ mentions its yellow eyebrow stripe. These are visible cues in the examples.
 Figures~\ref{fig:final-confusion} and~\ref{fig:final-retrieval} show species
 confusions and exact-photo retrieval examples.
 \dataAmountDiscussion
-\citet{santurkar2023caption} report the same shape when they vary captions per image on
-YFCC, with most of the benefit arriving by five captions and little after, and they conclude
-that enlarging the pool of image and caption pairs is more effective than adding captions to
-the images already in it. Our image-fraction result points the same way.
+\citet{santurkar2023caption} found diminishing returns from adding generated
+captions per image and larger transfer gains from scaling the number of image--caption
+pairs in their YFCC experiments. Our CUB caption sweep also shows diminishing gains
+at higher caption counts.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{../results/figures/a_report_pca_captions.pdf}

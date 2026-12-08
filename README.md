@@ -147,8 +147,8 @@ three CPU threads. Exact reproducibility also depends on the software and hardwa
 
 ```bash
 # Rebuild the A figures, validation discussion, and paired ablation analysis.
-python scripts/make_a_figures.py
 python scripts/paired_stats.py
+python scripts/make_a_figures.py
 
 # Replay saved best epochs to regenerate B metrics and the embeddings used by its figures.
 python -m scripts.replay_validation --output-root data/cache/validation_reproduced \
@@ -176,6 +176,11 @@ python -m scripts.final_report \
   --test-root data/cache/test_reproduced \
   --output-root data/cache/report_reproduced
 ```
+
+Generate the modality comparison from the released predictions with
+`python -m scripts.modality_overlap`. It reads `results/final_error_overlap.json`
+and the two PCA+CCA test prediction archives and regenerates
+`results/tables/final_modality_tests.tex`.
 
 The final report generator reads the original CCA selection and validation records
 from `--results-root` (default `results/`). It reads per-image predictions, the

@@ -1,9 +1,9 @@
-"""McNemar test, per-class paired test, and fusion upper bound for the two PCA+CCA modalities.
+"""McNemar test, per-class paired test, and an oracle for choosing between predictions for the two PCA+CCA modalities.
 
 scripts/final_report.py records the 2x2 contingency of the description and attribute
 predictions. This script adds three quantities that table does not state: the McNemar
 exact p-value on the discordant images, a paired test on the 50 per-class accuracies,
-and the accuracy of the union of the two predictions, which upper-bounds fusion. It
+and the accuracy of an oracle that chooses between the two predicted labels. It
 recomputes the contingency from the saved predictions and checks it against the
 committed JSON so the two scripts cannot drift apart silently.
 """
@@ -18,15 +18,10 @@ import numpy as np
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.paired_stats import exact_sign_flip
+from zsl.predictions import load_predictions
 from zsl.results import RESULTS_DIR
 
 MODALITIES = ("pcacca_desc", "pcacca_attr")
-
-
-def load(name: str, root: Path) -> dict:
-    with np.load(root / name / "test" / "seed0_predictions.npz", allow_pickle=True) as data:
-        return {key: data[key] for key in ("image_files", "y_true", "y_pred", "class_ids")}
 
 
 def per_class_top1(correct: np.ndarray, y: np.ndarray, class_ids: np.ndarray) -> float:
@@ -35,16 +30,18 @@ def per_class_top1(correct: np.ndarray, y: np.ndarray, class_ids: np.ndarray) ->
 
 
 def analyse(root: Path) -> dict:
-    desc, attr = (load(name, root) for name in MODALITIES)
+    desc, attr = (load_predictions(name, "test", 0, root) for name in MODALITIES)
     order = {name: i for i, name in enumerate(attr["image_files"])}
-    if len(order) != len(attr["image_files"]) or set(desc["image_files"]) != set(order):
+    if (len(order) != len(attr["image_files"]) or len(desc["image_files"]) != len(order)
+            or set(desc["image_files"]) != set(order)):
         raise ValueError("The two modalities must cover the same unique filenames.")
     index = np.asarray([order[name] for name in desc["image_files"]])
     if not np.array_equal(attr["y_true"][index], desc["y_true"]):
         raise ValueError("Saved ground truth disagrees between modalities.")
     y, class_ids = desc["y_true"], np.sort(desc["class_ids"])
     right_desc = desc["y_pred"] == y
-    right_attr = attr["y_pred"][index] == y
+    attr_predictions = attr["y_pred"][index]
+    right_attr = attr_predictions == y
 
     both = int((right_desc & right_attr).sum())
     only_desc = int((right_desc & ~right_attr).sum())
@@ -62,7 +59,7 @@ def analyse(root: Path) -> dict:
                             for c in class_ids])
     class_diff_pp = 100 * (per_class[:, 0] - per_class[:, 1])
 
-    # The union assumes the label is known per image, so it bounds fusion from above.
+    # The oracle chooses between the two already predicted labels using ground truth.
     oracle = right_desc | right_attr
     both_required = right_desc & right_attr
     acc = {"description": per_class_top1(right_desc, y, class_ids),
@@ -73,7 +70,9 @@ def analyse(root: Path) -> dict:
     expected = json.loads((root / "final_error_overlap.json").read_text())["counts"]
     recomputed = {"both_correct": both, "description_only_correct": only_desc,
                   "attribute_only_correct": only_attr, "both_wrong": neither}
-    mismatch = {k: [expected[k], v] for k, v in recomputed.items() if expected.get(k) != v}
+    mismatch = {k: [expected.get(k), v] for k, v in recomputed.items() if expected.get(k) != v}
+    if mismatch:
+        raise ValueError(f"Prediction counts disagree with final_error_overlap.json: {mismatch}")
 
     return {
         "comparison": list(MODALITIES),
@@ -82,8 +81,9 @@ def analyse(root: Path) -> dict:
         "images": int(len(y)),
         "classes": int(len(class_ids)),
         "counts": recomputed,
-        "cross_check_against_final_error_overlap": "agrees" if not mismatch else mismatch,
-        "disagreement_rate": discordant / len(y),
+        "cross_check_against_final_error_overlap": "agrees",
+        "disagreement_rate": float(np.mean(desc["y_pred"] != attr_predictions)),
+        "correctness_disagreement_rate": discordant / len(y),
         "mcnemar": {"test": "exact binomial on discordant pairs",
                     "discordant_pairs": discordant,
                     "favouring_description": only_desc,
@@ -103,8 +103,7 @@ def analyse(root: Path) -> dict:
         "per_class_top1_pct": {k: 100 * v for k, v in acc.items()},
         "oracle_headroom_pp": 100 * (acc["oracle_union"] - max(acc["description"], acc["attribute"])),
         "notes": [
-            "The union assumes per-image knowledge of which modality is correct, so it bounds "
-            "fusion rather than measuring it.",
+            "The oracle is an upper bound for selectors restricted to the two predicted labels.",
             "McNemar conditions on the discordant pairs only and treats images as exchangeable.",
             "The per-class differences are 50 paired values on the metric the tables report.",
         ],
@@ -112,7 +111,7 @@ def analyse(root: Path) -> dict:
 
 
 def write_tex(result: dict, path: Path) -> None:
-    counts, mcnemar = result["counts"], result["mcnemar"]
+    mcnemar = result["mcnemar"]
     acc = result["per_class_top1_pct"]
     per_class = result["per_class_difference_pp"]
     lines = [
@@ -122,7 +121,8 @@ def write_tex(result: dict, path: Path) -> None:
         rf"{per_class['n']} test species is {per_class['mean_pp']:+.2f} percentage points "
         rf"(Wilcoxon $p={per_class['wilcoxon_p']:.4f}$).",
         rf"The description and attribute predictions differ on "
-        rf"{100 * result['disagreement_rate']:.1f}\% of images. Taking an image as correct when "
+        rf"{100 * result['disagreement_rate']:.1f}\% of images. Exactly one prediction is correct on "
+        rf"{100 * result['correctness_disagreement_rate']:.1f}\%. Taking an image as correct when "
         rf"either model is correct gives {acc['oracle_union']:.2f}\% per-class top-1, against "
         rf"{acc['description']:.2f}\% for descriptions and {acc['attribute']:.2f}\% for "
         rf"attributes alone; requiring both gives {acc['intersection']:.2f}\%. The union is "
