@@ -24,6 +24,7 @@ The temporary-accuracy comparison test intentionally skips only while C's evalua
 python scripts/run_cca.py --sweep --side both
 python scripts/run_cca.py --sweep --side attr --reg-grid 0.3 1 3 10 30 100
 python scripts/audit_a_validation.py
+python scripts/compute_retrieval.py
 ```
 
 The first command reproduces 108 trials. The second adds 102 attribute trials because the original optimum was at the ridge boundary. The audit combines all 210 saved trials before selecting configurations, records the actual fitting inputs of all five transforms, reproduces the selected predictions, caches embeddings, evaluates leave-one-image-out prototypes, and compares the alternate attribute normalization without retuning it.
@@ -70,6 +71,7 @@ After C implements the evaluator, first run `python -m pytest -q tests/test_a_tm
 python scripts/check_a_artifacts.py
 python scripts/make_tables.py
 python scripts/make_a_figures.py
+python scripts/paired_stats.py
 ```
 
 All numerical tables and figures read saved per-run JSON; the diagnostic discussion also reads the audit JSON. Means use seeds 0/1/2 and standard deviations use the sample formula with divisor n-1. A deterministic one-run CCA result has no estimated seed standard deviation. Pending retrieval scores remain labelled Pending, while undefined attribute instance-retrieval scores are N/A.
@@ -85,4 +87,4 @@ Outputs:
 - `report/a_methods.tex` and `report/a_references.bib`.
 - `report/a_validation_discussion.tex`, generated from measurements.
 
-The text files are report fragments for the existing ICLR template, not a completed final report. Merge the bibliography and include the fragments in the team's document. Use natbib for citations and longtable for the full aggregate tables. Final test tables and retrieval figures remain pending their owners and the hyperparameter freeze.
+The report imports these fragments through `report/main.tex`. The root README documents the final tables, figures, and PDF build.

@@ -6,6 +6,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+from textwrap import fill
 
 import matplotlib
 matplotlib.use("Agg")
@@ -33,7 +34,7 @@ LABELS = {
 METRICS = {"acc": "Top-1", "p50": "P@50", "r1": "R@1", "r5": "R@5", "r10": "R@10"}
 
 
-def results_by_model(root: Path, split: str, replay: Path, final: Path) -> dict:
+def results_by_model(root: Path, split: str, replay: Path, final: Path, attr_validation: Path) -> tuple[dict, dict]:
     a_configs = json.loads((root / "cca_val_selection.json").read_text())["selected"]
     grouped = {}
     for model in LABELS:
@@ -44,7 +45,7 @@ def results_by_model(root: Path, split: str, replay: Path, final: Path) -> dict:
         elif split == "test":
             records = load_run_records(model, split, final)
         else:
-            source = root if model == "attr_mlp" else replay
+            source = attr_validation if model == "attr_mlp" else replay
             records = load_run_records(model, split, source)
         seeds = [0] if linear else [0, 1, 2]
         if sorted(row["seed"] for row in records) != seeds:
@@ -53,12 +54,15 @@ def results_by_model(root: Path, split: str, replay: Path, final: Path) -> dict:
         if any(row[f"{key}_status"] == "Pending" for key in METRICS):
             raise ValueError(f"{split}/{model} is missing a metric.")
         grouped[model] = row
-    return grouped
+        if model == "infonce_lstm":
+            # The text model defines chance for all metrics, including instance retrieval.
+            chance = {key: records[0]["metrics"][f"chance_{key}"] for key in METRICS}
+    return grouped, chance
 
 
-def write_tables(val: dict, test: dict, root: Path) -> None:
+def write_tables(val: dict, test: dict, chance: dict, root: Path) -> None:
     tables = root / "tables"
-    tables.mkdir(exist_ok=True)
+    tables.mkdir(parents=True, exist_ok=True)
     best = max(test, key=lambda model: test[model]["acc_mean"])
     numbers = [
         rf"\newcommand{{\finalBestName}}{{{LABELS[best]}}}",
@@ -77,7 +81,9 @@ def write_tables(val: dict, test: dict, root: Path) -> None:
         for model, row in rows.items():
             values = [latex_value(row, metric) for metric in METRICS]
             lines.append(" & ".join([LABELS[model], *values, f"{row['num_trainable']:,}"]) + r" \\")
-        lines.extend((r"\bottomrule", r"\end{tabular}"))
+        baseline = [f"{100 * chance[split][key]:.2f}" for key in METRICS]
+        lines.extend((r"\midrule", " & ".join(["Chance", *baseline, "--"]) + r" \\",
+                      r"\bottomrule", r"\end{tabular}"))
         (tables / f"final_{split}.tex").write_text("\n".join(lines) + "\n")
     for key, label in METRICS.items():
         lines = [r"\begin{table}[!ht]", r"\centering\small",
@@ -87,7 +93,9 @@ def write_tables(val: dict, test: dict, root: Path) -> None:
         for model in LABELS:
             values = [latex_value(rows[model], key) for rows in (val, test)]
             lines.append(" & ".join([LABELS[model], *values]) + r" \\")
-        lines.extend((r"\bottomrule", r"\end{tabular}", r"\end{table}"))
+        baseline = [f"{100 * chance[split][key]:.2f}" for split in ("val", "test")]
+        lines.extend((r"\midrule", " & ".join(["Chance", *baseline]) + r" \\",
+                      r"\bottomrule", r"\end{tabular}", r"\end{table}"))
         (tables / f"final_{key}.tex").write_text("\n".join(lines) + "\n")
 
 
@@ -120,7 +128,47 @@ def compare_modalities(root: Path) -> tuple[dict, dict]:
     per_class.sort(key=lambda row: row["description_accuracy"] - row["attribute_accuracy"], reverse=True)
     union_size = len(y) - counts["both_correct"]
     counts["shared_error_jaccard"] = counts["both_wrong"] / union_size if union_size else 0.0
-    return {"comparison": ["pcacca_desc", "pcacca_attr"], "counts": counts, "per_class": per_class}, names
+    ids = {name: class_id for class_id, name in names.items()}
+    examples = []
+    for row, one_correct in ((per_class[0], correct_desc & ~correct_attr),
+                             (per_class[-1], correct_attr & ~correct_desc)):
+        candidates = np.flatnonzero((y == ids[row["species"]]) & one_correct)
+        if candidates.size == 0:
+            continue
+        index = min(candidates, key=lambda i: desc["image_files"][i])
+        file = str(desc["image_files"][index])
+        lines = (TEXT_DIR / Path(file).with_suffix(".txt")).read_text().splitlines()
+        examples.append({
+            "image_file": file,
+            "species": row["species"],
+            "description_prediction": names[int(desc["y_pred"][index])],
+            "attribute_prediction": names[int(rows[index, 1])],
+            "caption": next(line.strip() for line in lines if line.strip()),
+        })
+    return {"comparison": ["pcacca_desc", "pcacca_attr"], "counts": counts,
+            "per_class": per_class, "examples": examples}, names
+
+
+def modality_examples_figure(examples: list[dict], figures: Path) -> None:
+    fig, axes = plt.subplots(1, len(examples), figsize=(7.2, 3.2), squeeze=False)
+    fig.subplots_adjust(top=.88, bottom=.28, wspace=.15)
+    for axis, example in zip(axes[0], examples):
+        with Image.open(IMAGE_DIR / example["image_file"]) as photo:
+            axis.imshow(photo.convert("RGB"))
+        axis.set_axis_off()
+        box = axis.get_position(original=True)
+        center = (box.x0 + box.x1) / 2
+        fig.text(center, .94, example["species"].replace("_", " "), ha="center",
+                 fontsize=11, fontweight="semibold")
+        for key, label, ypos in (("description_prediction", "Descriptions", .25),
+                                  ("attribute_prediction", "Attributes", .19)):
+            correct = example[key] == example["species"]
+            prediction = example[key].replace("_", " ")
+            fig.text(center, ypos, f"{label}: {prediction}", ha="center", va="top",
+                     color="#176443" if correct else "#9b3329", fontsize=9)
+        fig.text(center, .11, fill(f"“{example['caption']}”", 46), ha="center", va="top", fontsize=8)
+    fig.savefig(figures / "final_modality_examples.pdf", bbox_inches="tight")
+    plt.close(fig)
 
 
 def confusion_figure(final: Path, figures: Path, names: dict) -> None:
@@ -173,8 +221,6 @@ def retrieval_figure(root: Path, final: Path, figures: Path) -> None:
         raise ValueError("Could not find both a rank-1 hit and a miss for the retrieval figure.")
     fig, axes = plt.subplots(2, 5, figsize=(8.5, 4.0))
     fig.subplots_adjust(left=.02, right=.98, bottom=.04, top=.85, wspace=.06, hspace=.48)
-    from textwrap import fill
-
     cases = []
     for row, (outcome, (source, caption_no, rank, top)) in enumerate(sorted(by_query.items())):
         files = a["image_files"]
@@ -223,22 +269,29 @@ def write_overlap(analysis: dict, root: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--results-root", type=Path, default=RESULTS_DIR)
-    parser.add_argument("--validation-root", type=Path)
-    parser.add_argument("--test-root", type=Path)
+    parser.add_argument("--results-root", type=Path, default=RESULTS_DIR,
+                        help="Directory with A's CCA selection and validation results.")
+    parser.add_argument("--validation-root", type=Path, help="Directory with B's validation replays.")
+    parser.add_argument("--attribute-validation-root", type=Path,
+                        help="Directory with attr_mlp/val runs, defaulting to --results-root.")
+    parser.add_argument("--test-root", type=Path, help="Directory with test runs and embeddings.")
+    parser.add_argument("--output-root", type=Path, help="Destination, defaulting to --results-root.")
     args = parser.parse_args()
     root = args.results_root
     replay = args.validation_root or root / "validation_replay"
     final = args.test_root or root
-    val = results_by_model(root, "val", replay, final)
-    test = results_by_model(root, "test", replay, final)
-    write_tables(val, test, root)
+    attr_validation = args.attribute_validation_root or root
+    output = args.output_root or root
+    val, val_chance = results_by_model(root, "val", replay, final, attr_validation)
+    test, test_chance = results_by_model(root, "test", replay, final, attr_validation)
+    write_tables(val, test, {"val": val_chance, "test": test_chance}, output)
     analysis, names = compare_modalities(final)
-    write_overlap(analysis, root)
-    figures = root / "figures"
+    write_overlap(analysis, output)
+    figures = output / "figures"
     figures.mkdir(exist_ok=True)
     confusion_figure(final, figures, names)
-    retrieval_figure(root, final, figures)
+    modality_examples_figure(analysis["examples"], figures)
+    retrieval_figure(output, final, figures)
 
 
 if __name__ == "__main__":
