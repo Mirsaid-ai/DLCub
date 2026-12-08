@@ -207,8 +207,8 @@ def main(*, render_figures=True):
          f"is {100 * desc['p50_ceiling']:.0f}%. The class-averaged ceiling, computed as "
          f"the mean of min(class size, 50)/50, is {100 * desc['mean_p50_ceiling']:.2f}%. "
          "These retrieval values come from the temporary scripts/compute_retrieval.py evaluator on "
-         "saved validation embeddings. A synthetic cross-check will compare all five metrics with "
-         "owner C's evaluator once it is implemented.")
+         "saved validation embeddings. The shared evaluator agreed with the offline evaluator on the "
+         "validation rehearsal across all applicable metrics.")
     ]
     lines = ["# Owner A validation results", "", "Generated from saved run JSON. No test evaluation.",
              "Accuracy is mean per-class top-1; error bars and +/- are sample SD over three seeds.",
@@ -242,7 +242,7 @@ def main(*, render_figures=True):
                   "", "## Scope and handoff", "",
                   "36 required one-factor runs are complete. The 36 optional interior grid points are not run.",
                   "P@50 and R@1/5/10 have been recovered for A's 38 cached runs with the temporary evaluator. "
-                  "Owner C's cross-check and B's local retrieval calculation remain pending. "
+                  "These are the development retrieval sidecars used for the selected PCA+CCA baselines. "
                   "Every neural run has a model checkpoint and "
                   "normalized image/text embeddings, prototypes, labels, txt_img_idx and run metadata.",
                   ""])

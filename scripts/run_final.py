@@ -29,10 +29,10 @@ CCA_KEYS = ("n_img_pca", "n_other_pca", "n_components", "reg", "side")
 DRY_RUN_MODELS = ("infonce_bow", "attr_mlp")
 
 
-def attribute_config(split: str) -> dict:
+def attribute_config(split: str, root: Path = RESULTS_DIR) -> dict:
     if split == "val":
         return TrainConfig(method="class").to_dict()
-    records = load_results("attr_mlp", "val")
+    records = load_results("attr_mlp", "val", root=root)
     if sorted(row["seed"] for row in records) != list(SEEDS):
         raise ValueError("Final attribute MLP requires saved validation runs for seeds 0, 1, and 2.")
     config = records[0]["config"]
@@ -45,7 +45,7 @@ def attribute_config(split: str) -> dict:
 
 
 def evaluation_configs(split: str, keys: list[str], b_selected: dict, a_selected: dict,
-                       attribute_pca: int | None) -> dict:
+                       attribute_pca: int | None, attr_validation: Path = RESULTS_DIR) -> dict:
     configs = {}
     for key in keys:
         if key in a_selected:
@@ -55,7 +55,7 @@ def evaluation_configs(split: str, keys: list[str], b_selected: dict, a_selected
                     raise ValueError("Confirm A's final attribute PCA size and pass --attribute-pca 99 or 128.")
                 config["n_other_pca"] = attribute_pca
         elif key == "attr_mlp":
-            config = attribute_config(split)
+            config = attribute_config(split, attr_validation)
         else:
             entry = b_selected[key]
             config = dict(entry["config"])
@@ -120,18 +120,25 @@ def run_one(stage: Stage, name: str, config: dict, seed: int, root: Path) -> Non
 
 
 def main() -> None:
-    b_selected = json.loads((RESULTS_DIR / "b_selected.json").read_text())
-    a_entries = json.loads((RESULTS_DIR / "cca_val_selection.json").read_text())["selected"]
-    a_selected = {f"pcacca_{side}": entry for side, entry in a_entries.items()}
-    names = [*a_selected, *b_selected, "attr_mlp"]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=("val", "test"), default="val")
-    parser.add_argument("--models", nargs="+", choices=[*names, "all"])
+    parser.add_argument("--models", nargs="+", help="Model names from the selection files, attr_mlp, or all.")
     parser.add_argument("--seeds", nargs="+", type=int, choices=SEEDS)
     parser.add_argument("--attribute-pca", type=int, choices=(99, 128),
                         help="Team-confirmed attribute PCA width for the test refit.")
+    parser.add_argument("--selection-root", type=Path, default=RESULTS_DIR,
+                        help="Directory with b_selected.json and cca_val_selection.json.")
+    parser.add_argument("--attribute-validation-root", type=Path,
+                        help="Directory with attr_mlp/val runs, defaulting to --selection-root.")
     parser.add_argument("--output-root", type=Path)
     args = parser.parse_args()
+
+    b_selected = json.loads((args.selection_root / "b_selected.json").read_text())
+    a_entries = json.loads((args.selection_root / "cca_val_selection.json").read_text())["selected"]
+    a_selected = {f"pcacca_{side}": entry for side, entry in a_entries.items()}
+    names = [*a_selected, *b_selected, "attr_mlp"]
+    if unknown := set(args.models or ()) - {*names, "all"}:
+        parser.error(f"Unknown models: {', '.join(sorted(unknown))}. Choose from {', '.join(names)}, all.")
 
     requested = args.models or (["all"] if args.split == "test" else DRY_RUN_MODELS)
     keys = names if "all" in requested else list(dict.fromkeys(requested))
@@ -139,7 +146,8 @@ def main() -> None:
     root = args.output_root or (RESULTS_DIR if args.split == "test"
                                 else RESULTS_DIR.parent / "data" / "cache" / "final_dry_run")
     try:
-        configs = evaluation_configs(args.split, keys, b_selected, a_selected, args.attribute_pca)
+        configs = evaluation_configs(args.split, keys, b_selected, a_selected, args.attribute_pca,
+                                     args.attribute_validation_root or args.selection_root)
         torch.set_num_threads(3)
         stage = load_stage(args.split)
         print(f"{stage.name}: {len(stage.fit_classes)} fit species, {len(stage.eval_classes)} "

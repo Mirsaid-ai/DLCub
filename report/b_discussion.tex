@@ -1,5 +1,6 @@
 % Owner B draft: discussion of ablations (a) and (c). All numbers are macros from b_numbers.tex.
 % Validation classes only (mean +/- sample SD over seeds 0, 1, 2); test numbers come from C's final runs.
+\newcommand{\sameSpeciesDiscussion}{%
 \paragraph{(a) Same-species pairs as negatives or positives.}
 With 100 training species of 30--54 images each, a random batch of 256 holds on average
 $\bSameSpeciesPerBatch$ other images of an anchor's species, and $\bAnchorsWithSameSpecies\%$ of anchors have at least
@@ -26,10 +27,14 @@ description prototypes are made of, so they transfer; the species-level directio
 unseen images collapse into a narrower cone. On fine-grained data the same-species ``negatives'' are
 therefore useful hard negatives rather than noise. One caveat: the multi-positive variant reused the
 learning rate, temperature initialization and weight decay tuned for standard InfoNCE.
+}
 
+\newcommand{\dataAmountDiscussion}{%
 \paragraph{(c) Is the LSTM limited by the amount of data?}
 The one-factor runs of ablation (c) vary the training text with the shared defaults (learning rate $10^{-3}$,
-L2 image input, MLP head). Under these settings the LSTM's lead over BoW depends on how much data it
+L2 image input, MLP head). All runs use the vocabulary built from the full fit split.
+Figure~\ref{fig:pca-and-data} shows the caption sweep and Figure~\ref{fig:ablation-training}
+shows validation learning curves. Under these settings the LSTM's lead over BoW depends on how much data it
 has. With 25\% of the training images the two encoders are tied ($\cFQuarterLstm\%$ vs
 $\cFQuarterBow\%$, gap $\cFQuarterGap$); with 50\% and 100\% the LSTM leads by $\cFHalfGap$ and
 $\cFullGap$ points. With one description per image the gap is $\cDOneGap$ points, and it grows to
@@ -46,7 +51,11 @@ seed spread is large (standard deviation $\cFullLstmSd$ points at full data and 
 same setting gave $\bTuneLstmFastLr\%$ in our tuning runs. Lowering the learning rate to $3\times10^{-4}$
 gave $\bTuneLstmSlowLr\%$. With each encoder's selected settings, the LSTM leads BoW by $\bLstmMinusBow$
 points with MLP image heads and by $\bLstmMinusBowLinear$ with linear heads, larger than any gap in the
-default-setting sweep. We conclude that the LSTM is limited by data at the small end: below half of the
+default-setting sweep. The lead holds on the test classes after refitting on all 150 seen species:
+$\bTestLstmMinusBow$ points with MLP heads ($\bTestInfoLstm\%$ vs $\bTestInfoBow\%$) and
+$\bTestLstmMinusBowLinear$ with linear heads ($\bTestLinLstm\%$ vs $\bTestLinBow\%$). We conclude that the LSTM is limited by data at the small end: below half of the
 training images it is no better than averaging word embeddings, and its lead grows from $\cDOneGap$ to
 $\cDFiveGap$ points as descriptions per image go from one to five, although each step is within seed noise. With all the data and stable optimization, its ability to use word order
-and composition (``white belly, black crown'') is worth about four points of unseen-class accuracy.
+and composition (``white belly, black crown'') is worth about three to five points of unseen-class
+accuracy.
+}

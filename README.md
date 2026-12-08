@@ -11,7 +11,7 @@ the shared team doc. Due Mon Dec 7, 11:59 pm ET.
 ```bash
 pip install -r requirements.txt
 bash scripts/download_data.sh        # ~2.9 GB download, ~11 GB extracted, into data/raw/
-python scripts/check_alignment.py    # 13 checks, all must print [ok]
+python scripts/check_alignment.py
 python -m pytest -q tests
 ```
 
@@ -53,16 +53,65 @@ python -m pytest -q tests
 ## Role A validation reproduction
 
 See [the reproduction guide](docs/role_a_reproduce.md) for exact commands, artifact schemas,
-the temporary-accuracy transition to C, and report integration.
+validation retrieval sidecars, and report integration.
 [Technical decisions](docs/decisions.md) record the choices that affect other owners.
 [Validation results](results/a_validation_summary.md) contain the 36-run one-factor ablation,
-epoch-cap counts and the prototype audit. These are development results; test evaluation is pending.
+epoch-cap counts and the prototype audit. These are development results.
+
+## Role B description models (validation)
+
+Everything here uses the 50 validation classes only. B's tables, figures and report numbers are
+generated from the saved runs and nine validation embedding archives. The embedding replay
+command in the report workflow below regenerates those archives from the saved settings and
+best epochs. If you already have the original embedding caches, use
+`python scripts/make_b_figures.py` without arguments.
+
+| Output | What it shows |
+| --- | --- |
+| `results/tables/b_selected.tex` | selected settings, validation best epochs, test epochs (report appendix) |
+| `results/tables/b_ablations.tex` | ablations (a) and (d), seen and unseen accuracy (report, Ablations section) |
+| `results/figures/b_learning_curves.{pdf,png}` | accuracy and training loss per epoch, selected models |
+| `results/figures/b_ablations.{pdf,png}` | every seed of every B variant |
+| `results/b_ablation_summary.md` | the same numbers with interpretation and embedding diagnostics |
+| `report/b_numbers.tex` | LaTeX macros for every number in B's report sections |
+
+To retrain, run these in order. Each run is CPU-only and seeded, and records its thread count in
+`extra.threads`; with the same seed, results match exactly only on the same thread count, so the
+thread settings below are the ones used. Shards of one command can run in parallel.
+
+```bash
+# 1. Tuning grid: 28 settings x seeds 0, 1 (56 runs) -> results/b_tune_*/ and results/b_tuning_summary.md
+python scripts/tune_b.py --shard 0/3 --threads 3
+python scripts/tune_b.py --shard 1/3 --threads 3
+python scripts/tune_b.py --shard 2/3 --threads 3
+python scripts/tune_b.py --summary
+# 2. Pick the best setting per model -> results/b_selected.json
+python scripts/b_runs.py select
+# 3. Confirm with seeds 0, 1, 2 (shard 0 = InfoNCE+LSTM, 1 = InfoNCE+BoW, 2 = MSE+LSTM)
+python scripts/b_runs.py confirm --shard 0/3 --threads 5
+python scripts/b_runs.py confirm --shard 1/3 --threads 1
+python scripts/b_runs.py confirm --shard 2/3 --threads 5
+# 4. Ablation (a) multi-positive and ablation (d) linear image heads, seeds 0, 1, 2
+python scripts/b_runs.py ablation-a --threads 5
+python scripts/b_runs.py ablation-d --threads 5
+# 5. Store test-stage epoch counts (median best epoch) for all five test models in b_selected.json
+python scripts/b_runs.py record
+# 6. Tables, figures and report numbers
+python scripts/make_b_figures.py
+```
+
+A run is skipped when its result JSON already exists with the same configuration, so in a clone that
+already contains `results/`, delete B's validation folders first to retrain them
+(`results/b_tune_*`, `results/b_ablation_*`, and the `val/` folders of `results/infonce_lstm`,
+`results/infonce_bow` and `results/mse_lstm`). The final test runs of these models are C's
+`scripts.run_final` (below), which reads `results/b_selected.json`.
 
 ## Role C attribute validation
 
 From the repository root, run `python -m scripts.run_attr` for seeds 0, 1, and 2,
-or pass `--seeds 0` to run one seed. The runner uses the shared training defaults
-with class-level contrastive loss and evaluates the 50 validation species. It
+or pass `--seeds 0` to run one seed. The runner uses class-level contrastive loss,
+learning rate `1e-3`, L2-normalized image inputs and weight decay `0.01` with no
+separate hyperparameter grid search. It evaluates the 50 validation species. It
 writes one metrics JSON and one per-image prediction archive per seed under
 `results/attr_mlp/val/`. Caption-to-image recall is N/A for the attribute model.
 
@@ -76,27 +125,63 @@ fresh destination for a repeat run.
 
 ## Reproduce the final report
 
-The official attribute PCA width is **99**. The runner sets this on the model
-as `n_other_pca`. The description baseline keeps 128 text PCA directions.
-The test command refits on the 150 train-plus-validation species, uses fixed
-neural epoch counts, and scores the 50 test species after fitting.
+### Build the released PDF
 
-```bash
-python -m scripts.run_attr --output-root data/cache/attr_replay
-python -m scripts.replay_validation --output-root data/cache/validation_reproduced
-python -m scripts.run_final --split test --attribute-pca 99 --output-root results_reproduced
-python -m scripts.final_report --validation-root data/cache/validation_reproduced --test-root results_reproduced
-```
-
-The report sources use the released metrics and figures in `results/`, so a
-PDF rebuild needs TeX and BibTeX but can reuse those outputs:
+The repository includes the tables, plots, and LaTeX fragments used in the report.
+From the repository root, with TeX and BibTeX installed, run:
 
 ```bash
 python scripts/build_report.py
 ```
 
-The final refit reads the committed attribute validation results to choose its
-fixed epoch count. The retrieval figure uses the description PCA+CCA embedding
-archive retained by the final runner and the downloaded CUB photos and Reed
-descriptions. Metrics and per-photo predictions are the compact results shared
-with the report. Existing final runs are protected from overwrites.
+### Regenerate report inputs
+
+Run the setup above first. The A guide and the B section above contain the commands
+to repeat validation sweeps from scratch. The commands here start from the tracked
+validation runs and selection files. Neural result rows use seeds **0, 1, 2**.
+The deterministic PCA+CCA fits use seed **0** for saved-run naming. The attribute
+MLP uses three CPU threads on both splits. Description validation replays read each
+run's original CPU thread count (one for standard BoW and five for the other
+selected models and the multi-positive ablation). The final neural refits use
+three CPU threads. Exact reproducibility also depends on the software and hardware.
+
+```bash
+# Rebuild the A figures, validation discussion, and paired ablation analysis.
+python scripts/make_a_figures.py
+python scripts/paired_stats.py
+
+# Replay saved best epochs to regenerate B metrics and the embeddings used by its figures.
+python -m scripts.replay_validation --output-root data/cache/validation_reproduced \
+  --embeddings-root data/cache/report_validation_embeddings
+python scripts/make_b_figures.py --embeddings-root data/cache/report_validation_embeddings
+
+# Repeat attribute validation into a separate directory.
+python -m scripts.run_attr --output-root data/cache/attr_replay
+```
+
+The official results were produced by a frozen refit on 150 train-plus-validation
+species and scored on the 50 test species after fitting. During project work, reuse
+the official outputs. When replaying the frozen experiment for reproducibility, use
+the following command in a fresh output directory. Attribute PCA uses **99**
+directions (`n_other_pca`), and description PCA uses **128** text directions.
+
+```bash
+python -m scripts.run_final --split test --attribute-pca 99 \
+  --attribute-validation-root data/cache/attr_replay \
+  --output-root data/cache/test_reproduced
+
+python -m scripts.final_report \
+  --validation-root data/cache/validation_reproduced \
+  --attribute-validation-root data/cache/attr_replay \
+  --test-root data/cache/test_reproduced \
+  --output-root data/cache/report_reproduced
+```
+
+The final report generator reads the original CCA selection and validation records
+from `--results-root` (default `results/`). It reads per-image predictions, the
+description CCA test embedding archive, and downloaded CUB photos and Reed captions
+to build the qualitative figures. If you have the original test embedding archive,
+use `--test-root results` to regenerate those figures from the released runs.
+In a separate checkout intended for PDF reproduction, use `--output-root results`
+to place the generated tables and figures at the paths used by LaTeX, then run
+`python scripts/build_report.py` again.

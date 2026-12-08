@@ -5,6 +5,7 @@
 \usepackage{url}
 
 \input{b_numbers}
+\input{b_discussion}
 \input{../results/tables/final_numbers}
 \title{CLIP-like Zero-Shot Bird Recognition on CUB}
 \author{Lang Peng \And Mir Ravilov \And Yuanzhao Yang}
@@ -32,13 +33,17 @@ objective lets us study where the two modalities make different mistakes.
 
 \section{Related work}
 \input{b_related_work}
-\paragraph{Descriptions and class attributes.}
-\citet{reed2016descriptions} learn to score images against human-written descriptions
-of birds and recognize unseen classes by aggregating those descriptions. Attributes
-provide a fixed vocabulary of visual properties, such as wing color, with one vector
-per species. They can act as class descriptions even when the system has never seen a
-training photo of the species \citep{xian2018evaluation}. Free text can express
-combinations of details and also acts as a query for a particular photograph.
+\paragraph{(ii) Descriptions and class attributes.}
+\citet{reed2016descriptions} embed images and sentences in a joint space and score
+image--sentence pairs with a dot product, $F(x,t)=\theta(x)^\top\varphi(t)$.
+A species can be recognized by averaging scores over its descriptions, and the same
+compatibility score can rank photos for an individual caption. Attributes provide one
+fixed vector of visual properties, such as wing color, per species.
+\citet{xian2018evaluation} compare approaches such as DAP, which predicts attributes
+individually and combines them to score classes, with ALE and SJE, which learn a
+compatibility between image features and class embeddings. These methods can score
+an unseen class from its attribute vector. Free text can refer to combinations of
+details and to traits visible in a particular photograph.
 \input{a_related_work}
 
 \section{Method}
@@ -49,7 +54,10 @@ A two-layer MLP maps the 312 annotator fractions to a 256-dimensional class
 embedding. For each training image, we compute temperature-scaled cosine similarities
 to the attribute embeddings of all fit species, then apply cross-entropy using the
 image's species. At inference we encode the attribute vector of each candidate species
-to obtain its prototype. No caption query is defined for this model.
+to obtain its prototype. No caption query is defined for this model. We used the
+shared defaults for AdamW (learning rate $10^{-3}$, weight decay $0.01$) and L2-normalized
+image inputs for the attribute MLP. The description models received their own
+validation grid search.
 
 \section{Experiments and results}
 We measure top-1 by averaging the accuracy of each evaluation species, giving each
@@ -109,21 +117,20 @@ description models and between the two attribute models are small
 relative to the observed seed variation.
 
 \section{Ablations}
-\paragraph{(a) Same-species pairs and (d) image-head linearity.}
-Table~\ref{tab:b-ablations} compares seen and unseen validation accuracy. The
-multi-positive model improves the mean on seen species but loses accuracy on
-unseen species. Removing the hidden layer improves both encoders on unseen
-validation species. The final test table includes both linear controls.
+\paragraph{Validation setup.}
+Table~\ref{tab:b-ablations} compares seen and unseen accuracy for ablations (a) and (d).
+Figure~\ref{fig:ablation-seeds} shows the variation across seeds.
+\sameSpeciesDiscussion
 \paragraph{(b) Description and attribute errors.}
 We pair the two PCA+CCA predictions by filename to compare modalities while
 holding the alignment family fixed. \input{../results/tables/final_overlap}
+Figure~\ref{fig:modality-examples} shows one disagreement in each direction, with
+both predicted species and a human-written caption for each photo. The Ani caption
+mentions its black crown and breast feathers, while the Savannah Sparrow caption
+mentions its yellow eyebrow stripe. These are visible cues in the examples.
 Figures~\ref{fig:final-confusion} and~\ref{fig:final-retrieval} show species
 confusions and exact-photo retrieval examples.
-\paragraph{(c) Text and image quantity.}
-Figure~\ref{fig:pca-and-data} shows the PCA sweep and caption-count ablation.
-Both encoders improve when moving from one to five training descriptions per
-image. The paired comparisons provide limited evidence of a change from five to
-ten descriptions at three seeds.
+\dataAmountDiscussion
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{../results/figures/a_report_pca_captions.pdf}
@@ -141,8 +148,9 @@ validation species. Seen uses held-out training photos ranked among 100 species.
 \resizebox{\linewidth}{!}{\input{../results/tables/b_ablations.tex}}
 \end{table}
 
-\section{Discussion}
 \input{a_discussion_d}
+
+\section{Discussion}
 Near-equal aggregate recognition can conceal many different per-image errors.
 Attributes describe species-level traits, while captions can refer to details of
 individual birds. We report retrieval separately because a correct species prediction
@@ -165,6 +173,16 @@ and three neural seeds, so small differences should be interpreted cautiously.
 \setlength{\@fpsep}{14pt}
 \makeatother
 \section{Retrieval and species confusions}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{../results/figures/final_modality_examples.pdf}
+\caption{Two held-out photos with opposite PCA+CCA outcomes. For each species we
+show the first disagreement by filename where its stronger modality was correct,
+with the first recorded caption for that photo. Captions are shown for illustration.
+The description classifier scores class prototypes. The attribute classifier receives
+class attribute vectors.}
+\label{fig:modality-examples}
+\end{figure}
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=.96\linewidth]{../results/figures/final_retrieval.pdf}
@@ -198,7 +216,6 @@ including photos predicted as a species outside the panel.}
 \resizebox{\linewidth}{!}{\input{../results/tables/b_selected.tex}}
 \end{table}
 \input{a_validation_discussion}
-\input{b_discussion}
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\linewidth]{../results/figures/a_report_validation_controls.pdf}
@@ -211,4 +228,17 @@ Error bars show one sample standard deviation across three seeds.}
 \includegraphics[width=.90\linewidth]{../results/figures/b_learning_curves.pdf}
 \caption{Validation accuracy and relative training loss for the selected description models.}
 \end{figure}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{../results/figures/b_ablations.pdf}
+\caption{Seen and unseen validation accuracy for each seed in ablations (a) and (d).}
+\label{fig:ablation-seeds}
+\end{figure}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{../results/figures/a_ablation_learning_curves.pdf}
+\caption{Validation learning curves for the caption-count and image-fraction sweeps.}
+\label{fig:ablation-training}
+\end{figure}
+\clearpage
 \end{document}
